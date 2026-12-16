@@ -1,4 +1,3 @@
-use std::process::exit;
 use super::Memory;
 
 impl Memory{
@@ -32,7 +31,10 @@ impl Memory{
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
             //0x08000000..=0x0DFFFFFF => set_u32(&mut self.rom, (address - 0x08000000) as usize, value),
             // 0x0E000000-0x0E00FFFF   Game Pak SRAM    (max 64 KBytes)
-            0x0E000000..=0x0E00FFFF => set_u32(&mut self.sram, (address - 0x0E000000) as usize, value),
+            // Mirrored up to 0x0FFFFFFF
+            0x0E000000..=0x0FFFFFFF => {
+                set_u8(&mut self.sram, (address & 0xFFFF) as usize, (value.rotate_right((address & 0b11) * 8) & 0xFF) as u8);
+            },
             _ => eprintln!("32-bit Write at {:#08x} with {:#08x}", address, value),
         };
     }
@@ -66,7 +68,10 @@ impl Memory{
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
             //0x08000000..=0x0DFFFFFF => set_u16(&mut self.rom, (address - 0x08000000) as usize, value),
             // 0x0E000000-0x0E00FFFF   Game Pak SRAM    (max 64 KBytes)
-            0x0E000000..=0x0E00FFFF => set_u16(&mut self.sram, (address - 0x0E000000) as usize, value),
+            // Mirrored up to 0x0FFFFFFF
+            0x0E000000..=0x0FFFFFFF => {
+                set_u8(&mut self.sram, (address & 0xFFFF) as usize, (value.rotate_right((address & 0b1) * 8) & 0xFF) as u8);
+            },
             _ => {/*eprintln!("16-bit Write at {:#08x} with {:#04x}", address, value)*/},
         };
     }
