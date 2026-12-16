@@ -10,6 +10,7 @@ use std::fs;
 use std::process::exit;
 use std::time::Instant;
 use minifb::{Key, Scale, ScaleMode, Window, WindowOptions};
+use minifb::UseGPU::Auto;
 use crate::cpu::enums::ARMInstruction::EMPTY;
 use crate::cpu::enums::InstructionSet::THUMB;
 use crate::cpu::enums::THUMBInstruction;
@@ -28,6 +29,7 @@ fn main() {
         scale_mode: ScaleMode::Stretch,
         topmost: false,
         transparency: false,
+        use_gpu: Auto,
         none: false,
     };
     let mut window = Window::new(
@@ -63,7 +65,14 @@ fn main() {
     let mut flag= 0;
     let LOG = false;
     while true {
+        let start_time= Instant::now();
+        let mut count = 0;
+        let mut total_cycles = 0;
         while !ppu.frame_done {
+            if cpu.get_r(15) >= 0x80008CA && cpu.get_r(15) <= 0x80008D2{
+                count += 1;
+            }
+            total_cycles+=1;
             //println!("R[7] = {:#4x} ({})", cpu.get_r(7), cpu.get_r(7));
             //println!("R[11] = {:#4x} ({})", cpu.get_r(11), cpu.get_r(11));
             /*if cpu.get_r(15) == 0x0000035A && cpu.get_r(14) == 0x1E{
@@ -148,7 +157,13 @@ fn main() {
         }
 
         //break;
+
         window.update_with_buffer(&buffer, WIDTH, HEIGHT).unwrap();
+        let frame_time = start_time.elapsed();
+        println!("Frame time: {:?}", frame_time);
+        //println!("Spent {}/{} ({:.2}%) Cycles in 0x80008CA-0x80008D2 loop", count, total_cycles,100.0* (count as f32)/(total_cycles as f32));
+
+
     }
     while window.is_open() && !window.is_key_down(Key::Escape) {
         window.update_with_buffer(&buffer, WIDTH, HEIGHT).unwrap();
