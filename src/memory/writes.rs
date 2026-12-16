@@ -90,7 +90,16 @@ impl Memory{
             0x05000000..=0x05FFFFFF => {set_u8(&mut self.palette_ram, ((address & 0x050003FF) - 0x05000000) as usize & !0b1, value);
                                         set_u8(&mut self.palette_ram, (((address & 0x050003FF) - 0x05000000) as usize & !0b1) + 1, value)},
             // 0x06000000-0x06017FFF   VRAM - Video RAM          (96 KBytes)
-            0x06000000..=0x06FFFFFF => set_u8(&mut self.vram, if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize }, value),
+            0x06000000..=0x06FFFFFF => {
+                let base_address = if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize };
+
+                let obj_vram_address = if self.lcd_bg_mode < 3 {0x10000} else {0x14000};
+
+                if base_address < obj_vram_address {
+                    set_u8(&mut self.vram, base_address & !0b1, value);
+                    set_u8(&mut self.vram, (base_address & !0b1) + 1, value);
+                }
+            },
             // 0x07000000-0x070003FF   OAM - OBJ Attributes      (1 KByte)
             0x07000000..=0x070003FF => set_u8(&mut self.oam, (address - 0x07000000) as usize, value),
 
