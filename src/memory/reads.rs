@@ -106,18 +106,37 @@ impl Memory{
 
 // Combines 4 elements of a byte array into a single u32 value
 fn get_u32(arr:&[u8], index:usize) -> u32{
+    let len  = arr.len();
+    let mut bytes:[u8 ; 4] = [arr[index % len],
+        arr[(index+1) % len],
+        arr[(index+2) % len],
+        arr[(index+3) % len]];
+    return u32::from_le_bytes(bytes);
+}
+fn old_get_u32(arr:&[u8], index:usize) -> u32{
     let mut bytes:[u8 ; 4] = [0; 4];
     bytes.copy_from_slice(&arr[index..(index+4)]);
     return u32::from_le_bytes(bytes);
 }
 // Combines 2 elements of a byte array into a single u16 value
 fn get_u16(arr:&[u8], index:usize) -> u16{
+    let len  = arr.len();
+    let mut bytes:[u8 ; 2] = [arr[index % len],
+        arr[(index+1) % len]];
+    return u16::from_le_bytes(bytes);
+}
+fn old_get_u16(arr:&[u8], index:usize) -> u16{
     let mut bytes:[u8 ; 2] = [0; 2];
     bytes.copy_from_slice(&arr[index..(index+2)]);
     return u16::from_le_bytes(bytes);
 }
 // Returns value in array
 fn get_u8(arr:&[u8], index:usize) -> u8{
+    return arr[index % arr.len()];
+}
+
+
+fn old_get_u8(arr:&[u8], index:usize) -> u8{
     return arr[index];
 }
 

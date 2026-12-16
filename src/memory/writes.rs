@@ -108,6 +108,13 @@ impl Memory{
 
 // Writes a 32 bit value to 4 bytes of an array
 fn set_u32(arr: &mut [u8], index:usize, value:u32) {
+    let len = arr.len();
+    arr[index % len] = (value &0xFF)as u8;
+    arr[(index+1) % len] = ((value &0xFF00) >> 8)as u8;
+    arr[(index+2) % len] = ((value &0xFF0000) >> 16)as u8;
+    arr[(index+3) % len] = ((value &0xFF000000) >> 24)as u8;
+}
+fn old_set_u32(arr: &mut [u8], index:usize, value:u32) {
     arr[index] = (value &0xFF)as u8;
     arr[index+1] = ((value &0xFF00) >> 8)as u8;
     arr[index+2] = ((value &0xFF0000) >> 16)as u8;
@@ -115,10 +122,18 @@ fn set_u32(arr: &mut [u8], index:usize, value:u32) {
 }
 // Writes a 16 bit value to 2 bytes of an array
 fn set_u16(arr: &mut [u8], index:usize, value:u16) {
+    let len = arr.len();
+    arr[index % len] = (value &0xFF)as u8;
+    arr[(index+1) % len] = ((value &0xFF00) >> 8)as u8;
+}
+fn old_set_u16(arr: &mut [u8], index:usize, value:u16) {
     arr[index] = (value &0xFF)as u8;
     arr[index+1] = ((value &0xFF00) >> 8)as u8;
 }
 // Writes an 8 bit value to an array
 fn set_u8(arr:&mut [u8], index:usize, value:u8) {
+    arr[index % arr.len()] = value;
+}
+fn old_set_u8(arr:&mut [u8], index:usize, value:u8) {
     arr[index] = value;
 }
