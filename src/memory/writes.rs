@@ -104,7 +104,7 @@ impl Memory{
             },
             // 0x07000000-0x070003FF   OAM - OBJ Attributes      (1 KByte)
             // Mirrored up to 0x07FFFFFF
-            0x07000000..=0x07FFFFFF => set_u8(&mut self.oam, (address & 0x3FF) as usize, value),
+            0x07000000..=0x07FFFFFF => {/*8-bit writes to OAM are ignored*/},
 
             // =============== Game Pak Memory ===============
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
