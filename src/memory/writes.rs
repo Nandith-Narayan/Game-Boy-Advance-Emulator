@@ -86,7 +86,9 @@ impl Memory{
             // =============== Display Memory ===============
             // 0x05000000-0x050003FF   BG/OBJ Palette RAM        (1 KByte)
             // Mirrored up to 0x05FFFFFF
-            0x05000000..=0x05FFFFFF => set_u8(&mut self.palette_ram, ((address & 0x050003FF) - 0x05000000) as usize, value),
+            // 8-bit writes to Palette RAM will write to the 16-bit halfword, duplicating the 8-bit value
+            0x05000000..=0x05FFFFFF => {set_u8(&mut self.palette_ram, ((address & 0x050003FF) - 0x05000000) as usize & !0b1, value);
+                                        set_u8(&mut self.palette_ram, (((address & 0x050003FF) - 0x05000000) as usize & !0b1) + 1, value)},
             // 0x06000000-0x06017FFF   VRAM - Video RAM          (96 KBytes)
             0x06000000..=0x06FFFFFF => set_u8(&mut self.vram, if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize }, value),
             // 0x07000000-0x070003FF   OAM - OBJ Attributes      (1 KByte)
