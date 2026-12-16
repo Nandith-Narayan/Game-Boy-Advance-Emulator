@@ -19,6 +19,12 @@ impl DMATransfer {
         if self.channel == 0{
             mem.dma_source_addr[self.channel] &= 0x7FFFFFF;
             mem.dma_destination_addr[self.channel] &= 0x7FFFFFF;
+        }else if self.channel == 3{
+            mem.dma_source_addr[self.channel] &= 0xFFFFFFF;
+            mem.dma_destination_addr[self.channel] &= 0xFFFFFFF;
+        }else{
+            mem.dma_source_addr[self.channel] &= 0xFFFFFFF;
+            mem.dma_destination_addr[self.channel] &= 0x7FFFFFF;
         }
 
         for _ in 0..self.num_transfers {
