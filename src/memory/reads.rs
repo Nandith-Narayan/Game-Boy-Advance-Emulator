@@ -31,7 +31,10 @@ impl Memory{
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
             0x08000000..=0x0DFFFFFF => get_u32(&self.rom, (address - 0x08000000) as usize),
             // 0x0E000000-0x0E00FFFF   Game Pak SRAM    (max 64 KBytes)
-            0x0E000000..=0x0E00FFFF => get_u32(&self.sram, (address - 0x0E000000) as usize),
+            0x0E000000..=0x0E00FFFF => {
+                let val = get_u8(&self.sram, (address - 0x0E000000) as usize);
+                return 0x01010101 * (val as u32);
+            },
             _ => {eprintln!("32-bit Read at {:#08x}", address); 0},
         }
     }
@@ -65,7 +68,10 @@ impl Memory{
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
             0x08000000..=0x0DFFFFFF => get_u16(&self.rom, (address - 0x08000000) as usize),
             // 0x0E000000-0x0E00FFFF   Game Pak SRAM    (max 64 KBytes)
-            0x0E000000..=0x0E00FFFF => get_u16(&self.sram, (address - 0x0E000000) as usize),
+            0x0E000000..=0x0E00FFFF => {
+                let val = get_u8(&self.sram, (address - 0x0E000000) as usize);
+                return 0x0101 * (val as u16);
+            },
             _ => {eprintln!("16-bit Read at {:#08x}", address); 0},
         }
     }
