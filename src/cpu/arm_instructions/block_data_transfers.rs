@@ -49,9 +49,9 @@ impl Cpu{
         for i in 0..15{
             if register_list & 0x1 != 0{
                 if !s_bit {
-                    self.set_r(i, mem.read_32(address & !0b11));
+                    self.set_r(i, mem.read_32(address));
                 }else{
-                    self.set_mode_specific_reg(i, mem.read_32(address & !0b11));
+                    self.set_mode_specific_reg(i, mem.read_32(address));
                 }
                 address += 4;
             }

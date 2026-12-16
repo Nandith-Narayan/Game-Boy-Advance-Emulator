@@ -23,7 +23,7 @@ impl Cpu {
             if transfer_byte {
                 self.set_r(rd as usize, mem.read_8(address) as u32);
             }else {
-                self.set_r(rd as usize, mem.read_32(address & 0xFFFFFFFC).rotate_right((address & 0b11) * 8));
+                self.set_r(rd as usize, mem.read_32(address).rotate_right((address & 0b11) * 8));
             }
         }else{
             if transfer_byte {
@@ -48,7 +48,7 @@ impl Cpu {
                 mem.write_16(address, self.get_r(rd as usize) as u16);
             },
             (false, true)=>{
-                self.set_r(rd as usize, (mem.read_16(address & 0xFFFFFFFE) as u32).rotate_right((address & 0b1) * 8));
+                self.set_r(rd as usize, (mem.read_16(address) as u32).rotate_right((address & 0b1) * 8));
             },
             (true, false)=>{
                 self.set_r(rd as usize, mem.read_8(address) as i8 as i32 as u32);
@@ -57,7 +57,7 @@ impl Cpu {
                 if address & 0x1 == 0 {
                     self.set_r(rd as usize, mem.read_16(address) as i16 as i32 as u32);
                 }else {
-                    self.set_r(rd as usize, (mem.read_16(address & 0xFFFFFFFE) >> 8) as i8 as i16 as i32 as u32);
+                    self.set_r(rd as usize, (mem.read_16(address) >> 8) as i8 as i16 as i32 as u32);
                 }
             },
         }
@@ -80,7 +80,7 @@ impl Cpu {
             if transfer_byte {
                 self.set_r(rd as usize, mem.read_8(address) as u32);
             }else {
-                self.set_r(rd as usize, mem.read_32(address & 0xFFFFFFFC).rotate_right((address & 0b11) * 8));
+                self.set_r(rd as usize, mem.read_32(address).rotate_right((address & 0b11) * 8));
             }
         }else{
             if transfer_byte {
@@ -100,7 +100,7 @@ impl Cpu {
         let address = self.get_r(rb as usize) + ((offset as u32) << 1);
 
         if is_load {
-                self.set_r(rd as usize, (mem.read_16(address & 0xFFFFFFFE) as u32).rotate_right((address & 0b1) * 8));
+                self.set_r(rd as usize, (mem.read_16(address) as u32).rotate_right((address & 0b1) * 8));
 
         }else{
             mem.write_16(address, self.get_r(rd as usize) as u16);

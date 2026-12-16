@@ -68,7 +68,7 @@ impl Cpu{
         match op_type{
             0 => {println!("This should be a SWP, but was decoded as a halfword transfer");},
             1 => {
-                self.set_r(rd, mem.read_16(address & 0xFFFFFFFE) as u32);
+                self.set_r(rd, mem.read_16(address) as u32);
                 if address & 0x1 != 0{
                     self.set_r(rd, self.get_r(rd).rotate_right(8));
                 }
@@ -82,14 +82,14 @@ impl Cpu{
             },
             3 => {
                 if address & 0x1 ==0 {
-                    let mut val = mem.read_16(address & 0xFFFFFFFE) as u32;
+                    let mut val = mem.read_16(address) as u32;
                     if val & 0x8000 != 0 {
                         val |= 0xFFFF0000;
                     }
                     self.set_r(rd, val);
                 }else{
                     // Handle Misaligned signed halfword load
-                    let mut val = mem.read_16(address & 0xFFFFFFFE) as u32;
+                    let mut val = mem.read_16(address) as u32;
                     val >>= 8; // Use top byte and treat as 8bit signed load
                     if val & 0x80 != 0 {
                         val |= 0xFFFFFF00;

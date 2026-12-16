@@ -15,8 +15,8 @@ impl Cpu{
             self.set_r(rd as usize, value as u32);
         }else{
             // Swap 32-bit quantity
-            let mut value = mem.read_32(self.get_r(rn as usize) & 0xFFFFFFFE);
-            mem.write_32(self.get_r(rn as usize) & 0xFFFFFFFE, self.get_r(rm as usize));
+            let mut value = mem.read_32(self.get_r(rn as usize));
+            mem.write_32(self.get_r(rn as usize), self.get_r(rm as usize));
             value = value.rotate_right((self.get_r(rn as usize) & 0b11) * 8); // Account for Misaligned reads
 
             self.set_r(rd as usize, value);
@@ -151,7 +151,7 @@ impl Cpu{
         }else{
             if load_data{
                 // Non-aligned loads rotate the read in byte
-                let val = mem.read_32(address & 0xFFFFFFFC);
+                let val = mem.read_32(address);
                 self.set_r(rd as usize, val.rotate_right((address & 0b11) * 8));
                 // If PC is updated, flush the pipeline
                 if rd == 15{

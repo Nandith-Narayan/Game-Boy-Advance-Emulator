@@ -11,7 +11,7 @@ impl Cpu {
         let address = self.get_r(13) + ((offset as u32) << 2) ;
 
         if is_load {
-            self.set_r(rd as usize, mem.read_32(address & 0xFFFFFFFE).rotate_right((address & 0b11) * 8));
+            self.set_r(rd as usize, mem.read_32(address).rotate_right((address & 0b11) * 8));
         }else{
             mem.write_32(address, self.get_r(rd as usize));
         }
@@ -135,7 +135,7 @@ impl Cpu {
 
         for i in 0..=7{
             if register_list & 0x1 != 0{
-                self.set_r(i, mem.read_32(address & !0b11));
+                self.set_r(i, mem.read_32(address));
                 address += 4;
 
             }
