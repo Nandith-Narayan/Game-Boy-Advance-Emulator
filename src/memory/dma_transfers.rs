@@ -22,14 +22,18 @@ impl DMATransfer {
         }
 
         for _ in 0..self.num_transfers {
-            let src_addr = mem.dma_source_addr[self.channel];
-            let dst_addr = mem.dma_destination_addr[self.channel];
+            let src_addr;
+            let dst_addr;
             let offset;
             if self.transfer_word{
+                src_addr = mem.dma_source_addr[self.channel] & !0b11;
+                dst_addr = mem.dma_destination_addr[self.channel] & !0b11;
                 offset = 4;
                 let val = mem.read_32(src_addr);
                 mem.write_32(dst_addr, val);
             }else{
+                src_addr = mem.dma_source_addr[self.channel] & !0b1;
+                dst_addr = mem.dma_destination_addr[self.channel] & !0b1;
                 offset = 2;
                 let val = mem.read_16(src_addr);
                 mem.write_16(dst_addr, val);
