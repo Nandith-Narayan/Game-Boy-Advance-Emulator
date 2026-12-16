@@ -24,7 +24,8 @@ impl Memory{
             // Mirrored first up to 0x0601FFFF and then up to 0x06FFFFFF
             0x06000000..=0x06FFFFFF => get_u32(&self.vram, if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize }),
             // 0x07000000-0x070003FF   OAM - OBJ Attributes      (1 KByte)
-            0x07000000..=0x070003FF => get_u32(&self.oam, (address - 0x07000000) as usize),
+            // Mirrored up to 0x07FFFFFF
+            0x07000000..=0x07FFFFFF => get_u32(&self.oam, (address & 0x3FF) as usize),
 
             // =============== Game Pak Memory ===============
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
@@ -57,7 +58,8 @@ impl Memory{
             // Mirrored first up to 0x0601FFFF and then up to 0x06FFFFFF
             0x06000000..=0x06FFFFFF => get_u16(&self.vram, if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize }),
             // 0x07000000-0x070003FF   OAM - OBJ Attributes      (1 KByte)
-            0x07000000..=0x070003FF => get_u16(&self.oam, (address - 0x07000000) as usize),
+            // Mirrored up to 0x07FFFFFF
+            0x07000000..=0x07FFFFFF => get_u16(&self.oam, (address & 0x3FF) as usize),
 
             // =============== Game Pak Memory ===============
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
@@ -90,7 +92,8 @@ impl Memory{
             // Mirrored first up to 0x0601FFFF and then up to 0x06FFFFFF
             0x06000000..=0x06FFFFFF => get_u8(&self.vram, if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize }),
             // 0x07000000-0x070003FF   OAM - OBJ Attributes      (1 KByte)
-            0x07000000..=0x070003FF => get_u8(&self.oam, (address - 0x07000000) as usize),
+            // Mirrored up to 0x07FFFFFF
+            0x07000000..=0x07FFFFFF => get_u8(&self.oam, (address & 0x3FF) as usize),
 
             // =============== Game Pak Memory ===============
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
