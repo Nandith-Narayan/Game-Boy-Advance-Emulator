@@ -29,7 +29,7 @@ impl Memory{
 
             // =============== Game Pak Memory ===============
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
-            0x08000000..=0x0DFFFFFF => set_u32(&mut self.rom, (address - 0x08000000) as usize, value),
+            //0x08000000..=0x0DFFFFFF => set_u32(&mut self.rom, (address - 0x08000000) as usize, value),
             // 0x0E000000-0x0E00FFFF   Game Pak SRAM    (max 64 KBytes)
             0x0E000000..=0x0E00FFFF => set_u32(&mut self.sram, (address - 0x0E000000) as usize, value),
             _ => eprintln!("32-bit Write at {:#08x} with {:#08x}", address, value),
@@ -62,7 +62,7 @@ impl Memory{
 
             // =============== Game Pak Memory ===============
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
-            0x08000000..=0x0DFFFFFF => set_u16(&mut self.rom, (address - 0x08000000) as usize, value),
+            //0x08000000..=0x0DFFFFFF => set_u16(&mut self.rom, (address - 0x08000000) as usize, value),
             // 0x0E000000-0x0E00FFFF   Game Pak SRAM    (max 64 KBytes)
             0x0E000000..=0x0E00FFFF => set_u16(&mut self.sram, (address - 0x0E000000) as usize, value),
             _ => {/*eprintln!("16-bit Write at {:#08x} with {:#04x}", address, value)*/},
@@ -94,7 +94,7 @@ impl Memory{
 
             // =============== Game Pak Memory ===============
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
-            0x08000000..=0x0DFFFFFF => set_u8(&mut self.rom, (address - 0x08000000) as usize, value),
+            //0x08000000..=0x0DFFFFFF => set_u8(&mut self.rom, (address - 0x08000000) as usize, value),
             // 0x0E000000-0x0E00FFFF   Game Pak SRAM    (max 64 KBytes)
             0x0E000000..=0x0E00FFFF => set_u8(&mut self.sram, (address - 0x0E000000) as usize, value),
             _ => eprintln!("8-bit Write at {:#08x} with {:#02x}", address, value),
