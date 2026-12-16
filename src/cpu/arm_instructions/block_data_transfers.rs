@@ -49,9 +49,9 @@ impl Cpu{
         for i in 0..15{
             if register_list & 0x1 != 0{
                 if !s_bit {
-                    self.set_r(i, mem.read_32(address));
+                    self.set_r(i, mem.read_32(address & !0b11));
                 }else{
-                    self.set_mode_specific_reg(i, mem.read_32(address));
+                    self.set_mode_specific_reg(i, mem.read_32(address & !0b11));
                 }
                 address += 4;
             }
@@ -113,7 +113,7 @@ impl Cpu{
             if register_list & 0x1 != 0{
 
                 if !s_bit {
-                    mem.write_32(address, self.get_r(i));
+                    mem.write_32(address & !0b11, self.get_r(i));
                     // To handle weird edge cases when the base register is first in the list,
                     // write back immediately after storing the first register
                     // Cases:
@@ -131,7 +131,7 @@ impl Cpu{
                     }
 
                 }else{
-                    mem.write_32(address, self.get_mode_specific_reg(i));
+                    mem.write_32(address & !0b11, self.get_mode_specific_reg(i));
                 }
 
                 address += 4;
