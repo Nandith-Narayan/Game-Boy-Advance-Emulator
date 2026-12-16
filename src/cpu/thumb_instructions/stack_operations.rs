@@ -135,7 +135,7 @@ impl Cpu {
 
         for i in 0..=7{
             if register_list & 0x1 != 0{
-                self.set_r(i, mem.read_32(address));
+                self.set_r(i, mem.read_32(address & !0b11));
                 address += 4;
 
             }
