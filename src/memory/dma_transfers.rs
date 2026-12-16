@@ -16,6 +16,11 @@ pub struct DMATransfer {
 impl DMATransfer {
     pub fn start(&self, mem: &mut Memory){
         let initial_dst_addr = mem.dma_destination_addr[self.channel];
+        if self.channel == 0{
+            mem.dma_source_addr[self.channel] &= 0x7FFFFFF;
+            mem.dma_destination_addr[self.channel] &= 0x7FFFFFF;
+        }
+
         for _ in 0..self.num_transfers {
             let src_addr = mem.dma_source_addr[self.channel];
             let dst_addr = mem.dma_destination_addr[self.channel];

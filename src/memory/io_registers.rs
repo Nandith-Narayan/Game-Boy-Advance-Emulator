@@ -245,8 +245,9 @@ impl Memory{
                     };
 
 
-                    //println!("Initiated DMA Transfer {:?}", dma_transfer);
-                    //println!("DMA Transfer Dest {:#x}", self.dma_destination_addr[dma_channel]);
+                    println!("Initiated DMA Transfer {:?}", dma_transfer);
+                    println!("DMA Transfer Src {:#x}", self.dma_source_addr[dma_channel]);
+                    println!("DMA Transfer Dest {:#x}", self.dma_destination_addr[dma_channel]);
 
                     if dma_transfer.timing_mode == IMMEDIATE{
                         dma_transfer.start(self);
