@@ -105,7 +105,7 @@ impl Cpu {
         let mut is_first = true;
         for i in 0..=7{
             if register_list & 0x1 != 0{
-                mem.write_32(address, self.get_r(i));
+                mem.write_32(address & !0b11, self.get_r(i));
                 address += 4;
                 if is_first{
                     self.increment_r(rb as usize, reg_count*4);
