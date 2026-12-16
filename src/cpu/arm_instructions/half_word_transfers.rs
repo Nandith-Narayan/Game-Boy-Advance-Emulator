@@ -104,7 +104,7 @@ impl Cpu{
     fn half_word_stores(&mut self, rd: usize, op_type: u32, address: u32, mem: &mut Memory){
         match op_type{
             0 => {println!("This should be a SWP, but was decoded as a halfword transfer");},
-            1 | 3 => {mem.write_16(address & 0xFFFFFFFE, (self.get_r(rd) & 0xFFFF) as u16)},
+            1 | 3 => {mem.write_16(address, (self.get_r(rd) & 0xFFFF) as u16)},
             2 => {
                 mem.write_8(address & 0xFFFFFFFE, (self.get_r(rd) & 0xFF) as u8)
             },

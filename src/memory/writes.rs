@@ -8,24 +8,24 @@ impl Memory{
             0x00000000..=0x00003FFF => {eprintln!("Attempted 32-bit Write to Bios at {:#08x} with {:#08x}", address, value);},
             // 0x02000000-0x0203FFFF   EWRAM - On-board Work RAM  (256 KBytes)
             // Mirrored up to 0x02FFFFFF
-            0x02000000..=0x02FFFFFF => set_u32(&mut self.wram_on_board, ((address & 0x0203FFFF) - 0x02000000) as usize, value),
+            0x02000000..=0x02FFFFFF => set_u32(&mut self.wram_on_board, (address & 0x3FFFF & !0b11) as usize, value),
             // 0x03000000-0x03007FFF   IWRAM - On-chip Work RAM   (32 KBytes)
             // Mirrored up to 0x03FFFFF
-            0x03000000..=0x03FFFFFF => set_u32(&mut self.wram_on_chip, ((address & 0x3007FFF) - 0x03000000) as usize, value),
+            0x03000000..=0x03FFFFFF => set_u32(&mut self.wram_on_chip, (address & 0x7FFF & !0b11) as usize, value),
 
             // =============== IO Registers ===============
-            0x04000000..=0x040003FE => self.set_io_reg_32bit((address - 0x04000000) as usize, value),
+            0x04000000..=0x040003FE => self.set_io_reg_32bit((address & 0x3FF & !0b11) as usize, value),
 
             // =============== Display Memory ===============
             // 0x05000000-0x050003FF   BG/OBJ Palette RAM        (1 KByte)
             // Mirrored up to 0x05FFFFFF
-            0x05000000..=0x05FFFFFF => set_u32(&mut self.palette_ram, ((address & 0x050003FF) - 0x05000000) as usize, value),
+            0x05000000..=0x05FFFFFF => set_u32(&mut self.palette_ram, (address & 0x3FF & !0b11) as usize, value),
             // 0x06000000-0x06017FFF   VRAM - Video RAM          (96 KBytes)
             // Mirrored first up to 0x0601FFFF and then up to 0x06FFFFFF
-            0x06000000..=0x06FFFFFF => set_u32(&mut self.vram, if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize }, value),
+            0x06000000..=0x06FFFFFF => set_u32(&mut self.vram, if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize } & !0b11, value),
             // 0x07000000-0x070003FF   OAM - OBJ Attributes      (1 KByte)
             // Mirrored up to 0x07FFFFFF
-            0x07000000..=0x07FFFFFF => set_u32(&mut self.oam, (address & 0x3FF) as usize, value),
+            0x07000000..=0x07FFFFFF => set_u32(&mut self.oam, (address & 0x3FF & !0b11) as usize, value),
 
             // =============== Game Pak Memory ===============
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
@@ -45,24 +45,24 @@ impl Memory{
             0x00000000..=0x00003FFF => {eprintln!("Attempted 16-bit Write to Bios at {:#08x} with {:#04x}", address, value);}
             // 0x02000000-0x0203FFFF   EWRAM - On-board Work RAM  (256 KBytes)
             // Mirrored up to 0x02FFFFFF
-            0x02000000..=0x02FFFFFF => set_u16(&mut self.wram_on_board, ((address & 0x0203FFFF) - 0x02000000) as usize, value),
+            0x02000000..=0x02FFFFFF => set_u16(&mut self.wram_on_board, (address & 0x3FFFF & !0b1) as usize, value),
             // 0x03000000-0x03007FFF   IWRAM - On-chip Work RAM   (32 KBytes)
             // Mirrored up to 0x03FFFFF
-            0x03000000..=0x03FFFFFF => set_u16(&mut self.wram_on_chip, ((address & 0x3007FFF) - 0x03000000) as usize, value),
+            0x03000000..=0x03FFFFFF => set_u16(&mut self.wram_on_chip, (address & 0x7FFF & !0b1) as usize, value),
 
             // =============== IO Registers ===============
-            0x04000000..=0x040003FE => self.set_io_reg_16bit((address - 0x04000000) as usize, value),
+            0x04000000..=0x040003FE => self.set_io_reg_16bit((address & 0x3FF & !0b1) as usize, value),
 
             // =============== Display Memory ===============
             // 0x05000000-0x050003FF   BG/OBJ Palette RAM        (1 KByte)
             // Mirrored up to 0x05FFFFFF
-            0x05000000..=0x05FFFFFF => set_u16(&mut self.palette_ram, ((address & 0x050003FF) - 0x05000000) as usize, value),
+            0x05000000..=0x05FFFFFF => set_u16(&mut self.palette_ram, (address & 0x3FF & !0b1) as usize, value),
             // 0x06000000-0x06017FFF   VRAM - Video RAM          (96 KBytes)
             // Mirrored first up to 0x0601FFFF and then up to 0x06FFFFFF
-            0x06000000..=0x06FFFFFF => set_u16(&mut self.vram, if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize }, value),
+            0x06000000..=0x06FFFFFF => set_u16(&mut self.vram, if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize } & !0b1, value),
             // 0x07000000-0x070003FF   OAM - OBJ Attributes      (1 KByte)
             // Mirrored up to 0x07FFFFFF
-            0x07000000..=0x07FFFFFF => set_u16(&mut self.oam, (address & 0x3FF) as usize, value),
+            0x07000000..=0x07FFFFFF => set_u16(&mut self.oam, (address & 0x3FF & !0b1) as usize, value),
 
             // =============== Game Pak Memory ===============
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
@@ -82,20 +82,20 @@ impl Memory{
             0x00000000..=0x00003FFF => {eprintln!("Attempted 8-bit Write to Bios at {:#08x} with {:#02x}", address, value);}
             // 0x02000000-0x0203FFFF   EWRAM - On-board Work RAM  (256 KBytes)
             // Mirrored up to 0x02FFFFFF
-            0x02000000..=0x02FFFFFF => set_u8(&mut self.wram_on_board, ((address & 0x0203FFFF) - 0x02000000) as usize, value),
+            0x02000000..=0x02FFFFFF => set_u8(&mut self.wram_on_board, (address & 0x3FFFF) as usize, value),
             // 0x03000000-0x03007FFF   IWRAM - On-chip Work RAM   (32 KBytes)
             // Mirrored up to 0x03FFFFF
-            0x03000000..=0x03FFFFFF => set_u8(&mut self.wram_on_chip, ((address & 0x3007FFF) - 0x03000000) as usize, value),
+            0x03000000..=0x03FFFFFF => set_u8(&mut self.wram_on_chip, (address & 0x7FFF) as usize, value),
 
             // =============== IO Registers ===============
-            0x04000000..=0x040003FE => self.write_io_register((address - 0x04000000) as usize, value),
+            0x04000000..=0x040003FE => self.write_io_register((address & 0x3FF) as usize, value),
 
             // =============== Display Memory ===============
             // 0x05000000-0x050003FF   BG/OBJ Palette RAM        (1 KByte)
             // Mirrored up to 0x05FFFFFF
             // 8-bit writes to Palette RAM will write to the 16-bit halfword, duplicating the 8-bit value
-            0x05000000..=0x05FFFFFF => {set_u8(&mut self.palette_ram, ((address & 0x050003FF) - 0x05000000) as usize & !0b1, value);
-                                        set_u8(&mut self.palette_ram, (((address & 0x050003FF) - 0x05000000) as usize & !0b1) + 1, value)},
+            0x05000000..=0x05FFFFFF => {set_u8(&mut self.palette_ram, (address & 0x3FF) as usize & !0b1, value);
+                                        set_u8(&mut self.palette_ram, ((address & 0x3FF) as usize & !0b1) + 1, value)},
             // 0x06000000-0x06017FFF   VRAM - Video RAM          (96 KBytes)
             0x06000000..=0x06FFFFFF => {
                 let base_address = if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize };
@@ -115,7 +115,7 @@ impl Memory{
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
             //0x08000000..=0x0DFFFFFF => set_u8(&mut self.rom, (address - 0x08000000) as usize, value),
             // 0x0E000000-0x0E00FFFF   Game Pak SRAM    (max 64 KBytes)
-            0x0E000000..=0x0E00FFFF => set_u8(&mut self.sram, (address - 0x0E000000) as usize, value),
+            0x0E000000..=0x0E00FFFF => set_u8(&mut self.sram, (address & 0xFFFF) as usize, value),
             _ => eprintln!("8-bit Write at {:#08x} with {:#02x}", address, value),
         };
     }
