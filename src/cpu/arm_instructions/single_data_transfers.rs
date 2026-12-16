@@ -158,7 +158,6 @@ impl Cpu{
                     self.flush_pipeline();
                 }
             }else{
-                address &= 0xFFFFFFFC; // Must be aligned to 4-byte blocks
                 let mut val = self.get_r(rd as usize);
                 if rd == 15{
                     val += 4;
