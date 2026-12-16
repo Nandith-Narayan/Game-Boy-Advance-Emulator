@@ -45,7 +45,7 @@ fn main() {
     let mut mem = memory::init();
     mem.load_bios(String::from("C:/GBA roms/open_source_gba_bios.bin"));
     //mem.load_rom(String::from("C:/GBA Test/test_asm/test.gba"));
-    mem.load_rom(String::from("C:/GBA roms/emerald.gba"));
+    mem.load_rom(String::from("C:/GBA roms/suite.gba"));
     let mut cpu = cpu::init();
     let mut ppu = ppu::init();
     //let now = Instant::now();
@@ -160,7 +160,7 @@ fn main() {
 
         window.update_with_buffer(&buffer, WIDTH, HEIGHT).unwrap();
         let frame_time = start_time.elapsed();
-        println!("Frame time: {:?}", frame_time);
+        //println!("Frame time: {:?}", frame_time);
         //println!("Spent {}/{} ({:.2}%) Cycles in 0x80008CA-0x80008D2 loop", count, total_cycles,100.0* (count as f32)/(total_cycles as f32));
 
 
