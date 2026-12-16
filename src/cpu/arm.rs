@@ -53,7 +53,7 @@ impl Cpu{
         let inst = self.fetch_arm;
         self.fetch_arm = 0;
         // decode condition
-        self.condition_arm = match (inst & 0xF0000000)>>28{
+        self.condition_arm = match ((inst & 0xF0000000)>>28) as u8{
             0 => EQ,
             1 => NE,
             2 => CS,
@@ -79,8 +79,8 @@ impl Cpu{
             self.decode_arm = NOP;
         }
         self.inst_arm = inst;
-        let mut x = self.inst_arm;
-        let str = format!("{:032b}",x);
+        /*let mut x = self.inst_arm;
+        let str = format!("{:032b}",x);*/
 
         /*print!("Instruction: {:?} ( ", self.decode_arm);
         for i in 0..8{
