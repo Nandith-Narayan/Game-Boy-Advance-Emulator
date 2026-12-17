@@ -217,7 +217,7 @@ impl Memory{
                     let timing_mode = (dma_control >> 28) & 0b11;
                     let raise_irq = (dma_control & (1 << 30)) != 0;
 
-                    let dma_transfer = DMATransfer{
+                    let mut dma_transfer = DMATransfer{
                         channel: dma_channel,
                         num_transfers: num_transfers as usize,
                         destination_adjustment: match destination_adjustment{
@@ -244,6 +244,9 @@ impl Memory{
                         raise_irq,
                     };
 
+                    if self.dma_source_addr[dma_channel] >= 0x08000000 && self.dma_source_addr[dma_channel]<= 0x0DFFFFFF{
+                        dma_transfer.source_adjustment = DMASourceAdjustment::INCREMENT;
+                    }
 
                     /*println!("Initiated DMA Transfer {:?}", dma_transfer);
                     println!("DMA Transfer Src {:#x}", self.dma_source_addr[dma_channel]);
