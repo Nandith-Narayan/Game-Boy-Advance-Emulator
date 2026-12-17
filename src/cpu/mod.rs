@@ -3,6 +3,7 @@ use InstructionSet::{ARM, THUMB};
 use crate::cpu::enums::ARMCondition::AL;
 use crate::cpu::enums::CPUMode::SUPERVISOR;
 use crate::cpu::enums::RegisterName::*;
+use crate::cpu::thumb_decode::decode_instruction;
 use crate::memory::Memory;
 
 pub(crate) mod enums;
@@ -24,11 +25,13 @@ pub struct Cpu{
     pub inst_arm: u32,
     pub decode_arm: ARMInstruction,
     pub condition_arm: ARMCondition,
+    pub arm_decode_table: [ARMInstruction; 1<<8],
 
     // THUMB
     pub fetch_thumb: u16,
     pub inst_thumb: u16,
     pub decode_thumb: THUMBInstruction,
+    pub thumb_decode_table: [THUMBInstruction; 1<<16],
 
     // Flags (CPSR)
     pub z: bool,
@@ -54,6 +57,25 @@ pub fn init() -> Cpu{
         R8 as usize, R9 as usize, R10 as usize, R11 as usize,
         R12 as usize, R13 as usize, R14 as usize, R15 as usize];
 
+    println!("Initializing ARM lookup table...");
+    let mut arm_decode_table = [ARMInstruction::EMPTY; 1<<8];
+    for i in 0..(1<<8){
+        let inst_raw = i << 20;
+        let inst = arm_decode::decode_instruction(inst_raw);
+        arm_decode_table[i as usize] = inst;
+    }
+    println!("Computed ARM lookup table.");
+
+    println!("Initializing THUMB lookup table...");
+    let mut thumb_decode_table = [THUMBInstruction::EMPTY; 1<<16];
+    for i in 0..(1<<16){
+        let inst = thumb_decode::decode_instruction(i as u16);
+        thumb_decode_table[i] = inst;
+
+    }
+
+    println!("Computed THUMB lookup table.");
+
     let mut cpu = Cpu{
         regs: [0; 31],
         reg_map,
@@ -63,10 +85,12 @@ pub fn init() -> Cpu{
         inst_arm: 0,
         decode_arm: ARMInstruction::EMPTY,
         condition_arm: AL,
+        arm_decode_table,
 
         fetch_thumb: 0,
         inst_thumb: 0,
         decode_thumb: THUMBInstruction::EMPTY,
+        thumb_decode_table,
 
         // Flags cleared
         z: false,

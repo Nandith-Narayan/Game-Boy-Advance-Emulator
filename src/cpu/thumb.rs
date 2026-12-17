@@ -48,7 +48,8 @@ impl Cpu{
         let inst = self.fetch_thumb;
         self.fetch_thumb = 0;
 
-        self.decode_thumb = decode_instruction(inst);
+        //self.decode_thumb = decode_instruction(inst);
+        self.decode_thumb = self.thumb_decode_table[inst as usize];
         if inst == 0{
             self.decode_thumb = NOP;
         }

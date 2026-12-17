@@ -1,5 +1,5 @@
 use std::process::exit;
-use crate::cpu::arm_decode::decode_instruction;
+use crate::cpu::arm_decode::{decode_instruction, decode_instruction_lite};
 use crate::cpu::enums::ARMCondition::*;
 use crate::cpu::enums::ARMInstruction::*;
 use crate::cpu::enums::CPUMode::{IRQ, SUPERVISOR};
@@ -69,15 +69,26 @@ impl Cpu{
             12 => GT,
             13 => LE,
             14 => AL,
-            _ => {println!("UNDEFINED CONDITION ON INSTRUCTION {}", inst); AL},
+            _ => {/*println!("UNDEFINED CONDITION ON INSTRUCTION {}", inst);*/ AL},
         };
         /*let low = (inst & 0xF0) >> 4;
         let high = (inst & 0x0FF00000) >> 20;
         self.decode_arm = self.arm_decode_table[((high << 4) | low) as usize];*/
-        self.decode_arm = decode_instruction(inst);
+        //self.decode_arm = decode_instruction(inst);
+
         if inst == 0{
             self.decode_arm = NOP;
+        }else {
+            let decode_bits = ((inst >> 14) & 0x3FFF) as usize;
+
+            if decode_bits < 4096 {
+                self.decode_arm = decode_instruction_lite(inst);
+            } else {
+                self.decode_arm = self.arm_decode_table[decode_bits >> 6];
+            }
         }
+
+
         self.inst_arm = inst;
         /*let mut x = self.inst_arm;
         let str = format!("{:032b}",x);*/
