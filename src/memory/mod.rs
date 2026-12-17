@@ -1,4 +1,6 @@
+use std::collections::VecDeque;
 use crate::memory::background_control::BackgroundControl;
+use crate::memory::dma_transfers::DMATransfer;
 
 mod writes;
 mod reads;
@@ -57,6 +59,10 @@ pub struct Memory{
     // Game Pak
     pub rom: Vec<u8>,
     pub sram: [u8; 1<<16],
+
+    // DMA configs
+    pub dma_h_blank_list: VecDeque<DMATransfer>,
+    pub dma_v_blank_list: VecDeque<DMATransfer>,
 }
 
 pub fn init() -> Memory{
@@ -104,6 +110,9 @@ pub fn init() -> Memory{
         // Game Pak Memory
         rom: vec![0; 3*(1<<25)],
         sram: [0; 1<<16],
+
+        dma_h_blank_list: VecDeque::new(),
+        dma_v_blank_list: VecDeque::new(),
     };
 }
 

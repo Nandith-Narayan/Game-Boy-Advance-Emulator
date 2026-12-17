@@ -1,3 +1,4 @@
+use minifb::Key::V;
 use crate::memory::dma_transfers::{DMADestinationAdjustment, DMASourceAdjustment, DMATransfer};
 use crate::memory::dma_transfers::DMATimingMode::{HBLANK, IMMEDIATE, SPECIAL, VBLANK};
 use super::Memory;
@@ -254,8 +255,11 @@ impl Memory{
 
                     if dma_transfer.timing_mode == IMMEDIATE{
                         dma_transfer.start(self);
+                    }else if dma_transfer.timing_mode == HBLANK{
+                        self.dma_h_blank_list.push_back(dma_transfer);
+                    }else if dma_transfer.timing_mode == VBLANK{
+                        self.dma_v_blank_list.push_back(dma_transfer);
                     }
-
                 }
             },
 

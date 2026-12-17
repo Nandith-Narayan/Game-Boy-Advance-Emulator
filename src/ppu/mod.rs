@@ -47,6 +47,10 @@ impl Ppu {
             if mem.enable_h_blank_irq {
                 mem.request_interrupt(InterruptType::HBLANK);
             }
+            if mem.dma_h_blank_list.len() > 0{
+                let dma_transfer = mem.dma_h_blank_list.pop_front().unwrap();
+                dma_transfer.start(mem);
+            }
             self.x += 1;
             return;
         }
@@ -66,6 +70,10 @@ impl Ppu {
                 mem.v_blank = true;
                 if mem.enable_v_blank_irq {
                     mem.request_interrupt(InterruptType::VBLANK);
+                }
+                if mem.dma_v_blank_list.len() > 0{
+                    let dma_transfer = mem.dma_v_blank_list.pop_front().unwrap();
+                    dma_transfer.start(mem);
                 }
                 //println!("DISPSTAT: {:x}, IF: {:x}", mem.read_16(0x04000004), mem.read_16(0x04000202));
             }
