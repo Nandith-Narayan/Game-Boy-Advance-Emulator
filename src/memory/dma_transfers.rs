@@ -50,7 +50,7 @@ impl DMATransfer {
                     mem.dma_source_addr[self.channel] += offset;
                 },
                 DMASourceAdjustment::DECREMENT => {
-                    mem.dma_source_addr[self.channel] -= offset;
+                        mem.dma_source_addr[self.channel] = mem.dma_source_addr[self.channel].wrapping_sub(offset) & 0xFFFFFFF;
                 },
                 DMASourceAdjustment::FIXED => {},
             }
