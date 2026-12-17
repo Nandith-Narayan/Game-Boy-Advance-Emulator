@@ -55,15 +55,9 @@ fn main() {
     }
     println!("\n {:#x}",cpu.memory.read_32(0x8000000));*/
 
-    let mut log_file = fs::OpenOptions::new()
-                                .write(true)
-                                .create(true)
-                                .open("log.txt")
-                                .unwrap();
     mem.write_8(0x0E000000, 0xC2);
     mem.write_8(0x0E000001, 0x09);
     let mut flag= 0;
-    let LOG = false;
     while true {
         let start_time= Instant::now();
         let mut count = 0;
@@ -73,32 +67,7 @@ fn main() {
                 count += 1;
             }
             total_cycles+=1;
-            //println!("R[7] = {:#4x} ({})", cpu.get_r(7), cpu.get_r(7));
-            //println!("R[11] = {:#4x} ({})", cpu.get_r(11), cpu.get_r(11));
-            /*if cpu.get_r(15) == 0x0000035A && cpu.get_r(14) == 0x1E{
-                flag = 50;
-            }*/
-            /*if cpu.get_r(15) == 0x000006F8{
-                //println!("R1: {:x}, R2: {:x}, R5: {:x}", cpu.get_r(1), cpu.get_r(2), cpu.get_r(5));
-                if flag == 0 && cpu.get_r(0) == 0x85e2de9{
-                    flag = 50;
-                }
-            }*/
-            if LOG && (cpu.decode_arm != EMPTY || cpu.decode_thumb != THUMBInstruction::EMPTY){
-                let mut s = String::new();
-                for i in 0..=15{
-                    s += format!("R{}:{:08X} ", i, cpu.get_r(i)).as_str();
-                }
 
-                writeln!(log_file, "{}CPSR:{}{}{}{}{}", s,
-                    if cpu.n {"N"} else {"n"},
-                    if cpu.z {"Z"} else {"z"},
-                    if cpu.c {"C"} else {"c"},
-                    if cpu.v {"V"} else {"v"},
-                    if cpu.instruction_set == THUMB {"T"} else {"t"},
-                ).unwrap();
-
-            }
 
             if flag > 0 {
                 flag -= 1;
