@@ -254,8 +254,6 @@ impl Memory{
 
                     if dma_transfer.timing_mode == IMMEDIATE{
                         dma_transfer.start(self);
-                        // Clear enable bit after DMA finishes
-                        self.dma_control[dma_channel] &= !(1<<31);
                     }
 
                 }

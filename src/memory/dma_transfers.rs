@@ -68,6 +68,8 @@ impl DMATransfer {
         if self.destination_adjustment == DMADestinationAdjustment::RELOAD{
             mem.dma_destination_addr[self.channel] = initial_dst_addr;
         }
+        // Clear enable bit after DMA finishes
+        mem.dma_control[self.channel] &= !(1<<31);
     }
 
 }
