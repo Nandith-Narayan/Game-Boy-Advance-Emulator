@@ -1,3 +1,4 @@
+use std::time;
 use std::io::Write;
 mod cpu;
 mod memory;
@@ -8,7 +9,7 @@ mod run_tests;
 
 use std::fs;
 use std::process::exit;
-use std::time::Instant;
+use std::time::{Instant, Duration};
 use minifb::{Key, Scale, ScaleMode, Window, WindowOptions};
 use minifb::UseGPU::Auto;
 use crate::cpu::enums::ARMInstruction::EMPTY;
@@ -41,11 +42,12 @@ fn main() {
         .unwrap_or_else(|e| {
             panic!("{}", e);
         });
+    // 0 = uncapped FPS, default cap is 250FPS if set_target_fps is not called
     window.set_target_fps(0);
     let mut mem = memory::init();
     mem.load_bios(String::from("C:/GBA roms/open_source_gba_bios.bin"));
     //mem.load_rom(String::from("C:/GBA Test/test_asm/test.gba"));
-    mem.load_rom(String::from("C:/GBA roms/emerald.gba"));
+    mem.load_rom(String::from("C:/GBA roms/suite.gba"));
     let mut cpu = cpu::init();
     let mut ppu = ppu::init();
     //let now = Instant::now();
@@ -58,7 +60,7 @@ fn main() {
     mem.write_8(0x0E000000, 0xC2);
     mem.write_8(0x0E000001, 0x09);
 
-    let mut frame_times = vec![];
+    let mut frame_times: Vec<_> = vec![];
 
     let mut flag= 0;
     while true {
@@ -127,9 +129,14 @@ fn main() {
         }
         if window.is_key_down(Key::Q){
             mem.keypad ^= 0b10_0000_0000;
-            for time in frame_times {
-                println!("{:?}", time);
+            let mut total_time = 0;
+            for time in &frame_times {
+                let duration: &Duration = time;
+                total_time += duration.as_micros();
+                println!("{:?}", duration);
             }
+            let fps = (frame_times.len() as f64)/((total_time as f64)/1_000_000.0);
+            println!("FPS: {:.2}", fps);
             exit(2);
         }
 
