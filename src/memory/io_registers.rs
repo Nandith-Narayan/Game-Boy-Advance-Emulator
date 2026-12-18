@@ -10,13 +10,15 @@ impl Memory{
             // DISPCNT - Display Control Register
             0x0 => {
                 (self.lcd_bg_mode & 0b111) | // B0-B2 - video mode
-                ((self.frame_select as u8) << 4) // B4 - bitmap frame select
+                ((self.frame_select as u8) << 4) | // B4 - bitmap frame select
+                ((self.sprite_mapping_mode as u8) << 6) // B6 - sprite mapping mode (2D or 1D)
             },
             0x1 => {
                 (self.bg_enabled[0] as u8) |
                 ((self.bg_enabled[1] as u8) << 1) |
                 ((self.bg_enabled[2] as u8) << 2) |
-                ((self.bg_enabled[3] as u8) << 3)
+                ((self.bg_enabled[3] as u8) << 3) |
+                ((self.sprites_enabled as u8) << 4)
             },
 
             // DISPSTAT - Display Status Register
@@ -77,9 +79,11 @@ impl Memory{
     }
     pub fn write_io_register(&mut self, address: usize, val: u8){
         match address {
+            // DISPCNT - Display Control Register
             0x0 => {
-                self.frame_select = (val & 0b10000) != 0;
                 self.lcd_bg_mode = val & 0b111;
+                self.frame_select = (val & 0b1_0000) != 0;
+                self.sprite_mapping_mode = (val & 0b100_0000) != 0;
 
                 println!("BG mode: {}",self.lcd_bg_mode);
             },
@@ -88,6 +92,7 @@ impl Memory{
                 self.bg_enabled[1] = (val & 0b10) != 0;
                 self.bg_enabled[2] = (val & 0b100) != 0;
                 self.bg_enabled[3] = (val & 0b1000) != 0;
+                self.sprites_enabled = (val & 0b1_0000) != 0
             },
 
             // DISPSTAT - Display Status Register

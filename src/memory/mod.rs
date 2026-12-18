@@ -24,7 +24,9 @@ pub struct Memory{
     // LCD Control (0x4000000)
     pub lcd_bg_mode: u8,
     pub frame_select: bool,
+    pub sprite_mapping_mode: bool,
     pub bg_enabled: [bool; 4],
+    pub sprites_enabled: bool,
 
     // LCD Status (0x4000004)
     pub v_blank: bool,
@@ -80,7 +82,10 @@ pub fn init() -> Memory{
 
         lcd_bg_mode: 3,
         frame_select: false,
+        sprite_mapping_mode: false,
         bg_enabled: [false; 4],
+        sprites_enabled: false,
+        
         vertical_count: 0,
         v_blank: false,
         h_blank: false,
