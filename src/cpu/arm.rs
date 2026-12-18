@@ -79,12 +79,15 @@ impl Cpu{
         if inst == 0{
             self.decode_arm = NOP;
         }else {
-            let decode_bits = ((inst >> 14) & 0x3FFF) as usize;
+            let decode_bits_high = ((inst >> 14) & 0x3FFF) as usize;
+            let decode_bits_low = (inst & 0x3FFF) as usize;
 
-            if decode_bits < 4096 {
+            if decode_bits_high < 4096 && decode_bits_low > 12287{
                 self.decode_arm = decode_instruction_lite(inst);
-            } else {
-                self.decode_arm = self.arm_decode_table[decode_bits >> 6];
+            } else if decode_bits_high < 2048{
+                self.decode_arm = decode_instruction_lite(inst);
+            }else {
+                self.decode_arm = self.arm_decode_table[decode_bits_high >> 6];
             }
         }
 

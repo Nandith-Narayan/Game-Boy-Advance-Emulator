@@ -31,7 +31,7 @@ pub struct Cpu{
     pub fetch_thumb: u16,
     pub inst_thumb: u16,
     pub decode_thumb: THUMBInstruction,
-    pub thumb_decode_table: [THUMBInstruction; 1<<16],
+    pub thumb_decode_table: [THUMBInstruction; 1<<8],
 
     // Flags (CPSR)
     pub z: bool,
@@ -67,11 +67,10 @@ pub fn init() -> Cpu{
     println!("Computed ARM lookup table.");
 
     println!("Initializing THUMB lookup table...");
-    let mut thumb_decode_table = [THUMBInstruction::EMPTY; 1<<16];
-    for i in 0..(1<<16){
-        let inst = thumb_decode::decode_instruction(i as u16);
+    let mut thumb_decode_table = [THUMBInstruction::EMPTY; 1<<8];
+    for i in 0..(1<<8){
+        let inst = thumb_decode::decode_instruction((i as u16)<<8);
         thumb_decode_table[i] = inst;
-
     }
 
     println!("Computed THUMB lookup table.");

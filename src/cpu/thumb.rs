@@ -49,7 +49,7 @@ impl Cpu{
         self.fetch_thumb = 0;
 
         //self.decode_thumb = decode_instruction(inst);
-        self.decode_thumb = self.thumb_decode_table[inst as usize];
+        self.decode_thumb = self.thumb_decode_table[inst as usize >> 8];
         if inst == 0{
             self.decode_thumb = NOP;
         }
