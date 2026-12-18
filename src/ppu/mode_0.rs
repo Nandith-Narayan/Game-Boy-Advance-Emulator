@@ -2,7 +2,7 @@ use crate::memory::Memory;
 use crate::ppu::Ppu;
 
 impl Ppu{
-    pub fn render_mode_0_scanline(&mut self, mem: &mut Memory){
+    pub fn render_mode_0_scanline(&mut self, mem: &Memory){
         let base_idx = (mem.vertical_count as usize)*240;
 
         let mut bg_order = [(0usize, mem.bg_control[0].priority),
