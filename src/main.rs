@@ -41,11 +41,11 @@ fn main() {
         .unwrap_or_else(|e| {
             panic!("{}", e);
         });
-    //window.set_target_fps(60);
+    window.set_target_fps(0);
     let mut mem = memory::init();
     mem.load_bios(String::from("C:/GBA roms/open_source_gba_bios.bin"));
     //mem.load_rom(String::from("C:/GBA Test/test_asm/test.gba"));
-    mem.load_rom(String::from("C:/GBA roms/suite.gba"));
+    mem.load_rom(String::from("C:/GBA roms/emerald.gba"));
     let mut cpu = cpu::init();
     let mut ppu = ppu::init();
     //let now = Instant::now();
@@ -57,6 +57,9 @@ fn main() {
 
     mem.write_8(0x0E000000, 0xC2);
     mem.write_8(0x0E000001, 0x09);
+
+    let mut frame_times = vec![];
+
     let mut flag= 0;
     while true {
         let start_time= Instant::now();
@@ -124,12 +127,17 @@ fn main() {
         }
         if window.is_key_down(Key::Q){
             mem.keypad ^= 0b10_0000_0000;
+            for time in frame_times {
+                println!("{:?}", time);
+            }
+            exit(2);
         }
 
         //break;
 
         window.update_with_buffer(&buffer, WIDTH, HEIGHT).unwrap();
         let frame_time = start_time.elapsed();
+        frame_times.push(frame_time);
         //println!("Frame time: {:?}", frame_time);
         //println!("Spent {}/{} ({:.2}%) Cycles in 0x80008CA-0x80008D2 loop", count, total_cycles,100.0* (count as f32)/(total_cycles as f32));
 
