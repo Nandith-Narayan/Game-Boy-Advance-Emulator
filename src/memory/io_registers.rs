@@ -95,8 +95,6 @@ impl Memory{
                 self.enable_v_blank_irq = (val & (1 << 3)) != 0;
                 self.enable_h_blank_irq = (val & (1 << 4)) != 0;
                 self.enable_v_count_irq = (val & (1 << 5)) != 0;
-
-                println!("IRQ enambles: {},{},{}", self.enable_h_blank_irq, self.enable_v_count_irq, self.enable_v_count_irq);
             },
             0x5 => {self.v_count_trigger = val;},
 
