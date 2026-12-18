@@ -104,6 +104,11 @@ impl Ppu{
                 let p_high = mem.palette_ram[palette_bank*32 + data as usize*2 +1];
 
                 let p = ((p_high as u16)<<8) | (p_low as u16);
+                /*let argb = (((p & 0b011111) as u32) << 19)
+                              | ((((p>>5) & 0b011111) as u32) << 11)
+                              | ((((p>>10) & 0b011111) as u32) << 3)
+                              | 0xFF000000;
+                self.frame_buffer[x + base_idx] = argb;*/
                 self.r[x + base_idx] = ((p & 0b011111) as u8) << 3;
                 self.g[x + base_idx] = (((p>>5) & 0b011111) as u8) << 3;
                 self.b[x + base_idx] = (((p>>10) & 0b011111) as u8) << 3;
