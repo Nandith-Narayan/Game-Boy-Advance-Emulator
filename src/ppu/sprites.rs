@@ -15,13 +15,14 @@ impl Ppu{
             let attribute_1 = (mem.oam[i*8 + 2] as u16) | ((mem.oam[i*8 + 3] as u16) << 8);
             let attribute_2 = (mem.oam[i*8 + 4] as u16) | ((mem.oam[i*8 + 5] as u16) << 8);
             let y_pos = (attribute_0 & 0xFF) as usize;
+            let object_mode = ((attribute_0 >> 8) & 0b11) as u8;
             let shape = ((attribute_0 >> 14) & 0b11) as u8;
             let size = ((attribute_1 >> 14) & 0b11) as u8;
 
             let (size_x, size_y) = sprite_size_chart[(size | (shape << 2)) as usize];
             // Check if the current scanline is within the sprite bounds
-            if current_y >= y_pos && current_y <= (y_pos + size_y){
-                let object_mode = ((attribute_0 >> 8) & 0b11) as u8;
+            if current_y >= y_pos && current_y <= (y_pos + size_y) && object_mode==0{
+
                 let gfx_mode = ((attribute_0 >> 10) & 0b11) as u8;
                 let mosaic = (attribute_0 & (1<<12)) != 0;
                 let use_8_bit_color = (attribute_0 & (1<<13)) != 0;
@@ -51,15 +52,16 @@ impl Ppu{
                 sprites.push(sprite);
             }
         }
-        
+
 
         for x in 0..240{
+            self.sprite_pixel_buffer[x] = 0;
             for sprite in &sprites{
                 if x < sprite.x_pos || x > (sprite.x_pos + sprite.size_x){
                     continue;
                 }
-                let tile_x = x/8;
-                let tile_y = current_y/8;
+                let tile_x = (x-sprite.x_pos)/8;
+                let tile_y = (current_y-sprite.y_pos)/8;
 
                 let tile_base_address;
                 if mem.sprite_mapping_mode{
@@ -69,8 +71,8 @@ impl Ppu{
                     // 2D mapping
                     tile_base_address = 0x10000 + 32*(sprite.tile_index + tile_y*32 + tile_x);
                 }
-                let px = x%8;
-                let py = current_y%8;
+                let px = (x-sprite.x_pos)%8;
+                let py = (current_y-sprite.y_pos)%8;
 
                 let tile = mem.vram[tile_base_address + 4*py + px/2];
 
