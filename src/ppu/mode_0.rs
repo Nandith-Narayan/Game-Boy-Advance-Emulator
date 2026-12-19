@@ -14,14 +14,14 @@ impl Ppu{
         let order = bg_order.map(|x| x.0);
 
         let default_p =  (mem.palette_ram[0] as u16) | ((mem.palette_ram[1] as u16) << 8);
-        let default_r = ((default_p & 0b011111) as u8) << 3;
-        let default_g = (((default_p>>5) & 0b011111) as u8) << 3;
-        let default_b = (((default_p>>10) & 0b011111) as u8) << 3;
+        let default_argb = (((default_p & 0b011111) as u32) << 19)
+            | ((((default_p>>5) & 0b011111) as u32) << 11)
+            | ((((default_p>>10) & 0b011111) as u32) << 3)
+            | 0xFF000000;
 
         for x in 0usize..240 {
-            self.r[x + base_idx] = default_r;
-            self.g[x + base_idx] = default_g;
-            self.b[x + base_idx] = default_b;
+            self.frame_buffer[x + base_idx] = default_argb;
+
             for bg_idx in order{
                 if !mem.bg_enabled[bg_idx]{
                     continue;
@@ -104,14 +104,11 @@ impl Ppu{
                 let p_high = mem.palette_ram[palette_bank*32 + data as usize*2 +1];
 
                 let p = ((p_high as u16)<<8) | (p_low as u16);
-                /*let argb = (((p & 0b011111) as u32) << 19)
+                let argb = (((p & 0b011111) as u32) << 19)
                               | ((((p>>5) & 0b011111) as u32) << 11)
                               | ((((p>>10) & 0b011111) as u32) << 3)
                               | 0xFF000000;
-                self.frame_buffer[x + base_idx] = argb;*/
-                self.r[x + base_idx] = ((p & 0b011111) as u8) << 3;
-                self.g[x + base_idx] = (((p>>5) & 0b011111) as u8) << 3;
-                self.b[x + base_idx] = (((p>>10) & 0b011111) as u8) << 3;
+                self.frame_buffer[x + base_idx] = argb;
 
                 break;
             }

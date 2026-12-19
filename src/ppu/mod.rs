@@ -13,9 +13,6 @@ pub struct Ppu{
     sprite_pixel_buffer: Vec<u32>,
     sprite_priority_buffer: Vec<usize>,
 
-    pub r: Vec<u8>,
-    pub g: Vec<u8>,
-    pub b: Vec<u8>,
     pub frame_buffer: Vec<u32>,
     pub frame_done: bool,
 }
@@ -27,9 +24,6 @@ pub fn init() -> Ppu{
         sprite_pixel_buffer: vec![0; 240],
         sprite_priority_buffer: vec![0; 240],
 
-        r: vec![0; 240*160],
-        g: vec![0; 240*160],
-        b: vec![0; 240*160],
         frame_buffer: vec![0; 240*160],
         frame_done: false,
     }
