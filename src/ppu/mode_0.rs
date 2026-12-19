@@ -23,6 +23,14 @@ impl Ppu{
             self.frame_buffer[x + base_idx] = default_argb;
 
             for bg_idx in order{
+                if mem.sprites_enabled && self.sprite_priority_buffer[x] <= mem.bg_control[bg_idx].priority{
+                    if self.sprite_pixel_buffer[x] != 0{
+                        self.frame_buffer[x+base_idx] = self.sprite_pixel_buffer[x];
+                        break;
+                    }
+
+                }
+
                 if !mem.bg_enabled[bg_idx]{
                     continue;
                 }
