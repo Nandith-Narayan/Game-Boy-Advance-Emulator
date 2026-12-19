@@ -47,7 +47,7 @@ fn main() {
     let mut mem = memory::init();
     mem.load_bios(String::from("C:/GBA roms/open_source_gba_bios.bin"));
     //mem.load_rom(String::from("C:/GBA Test/test_asm/test.gba"));
-    mem.load_rom(String::from("C:/GBA roms/suite.gba"));
+    mem.load_rom(String::from("C:/GBA roms/emerald.gba"));
     let mut cpu = cpu::init();
     let mut ppu = ppu::init();
     //let now = Instant::now();
@@ -95,9 +95,9 @@ fn main() {
         }
         ppu.frame_done = false;
 
-        for i in 0..(240 * 160) {
+        /*for i in 0..(240 * 160) {
             buffer[i] = ((ppu.r[i] as u32) << 16) | ((ppu.g[i] as u32) << 8) | ((ppu.b[i] as u32)) | 0xFF000000;
-        }
+        }*/
         mem.keypad = 0xFFFF;
         if window.is_key_down(Key::A){
             mem.keypad ^= 0b1;
@@ -133,16 +133,16 @@ fn main() {
             for time in &frame_times {
                 let duration: &Duration = time;
                 total_time += duration.as_micros();
-                println!("{:?}", duration);
+                //println!("{:?}", duration);
             }
             let fps = (frame_times.len() as f64)/((total_time as f64)/1_000_000.0);
-            println!("FPS: {:.2}", fps);
+            println!("Average FPS: {:.2}", fps);
             exit(2);
         }
 
         //break;
 
-        window.update_with_buffer(&buffer, WIDTH, HEIGHT).unwrap();
+        window.update_with_buffer(&ppu.frame_buffer, WIDTH, HEIGHT).unwrap();
         let frame_time = start_time.elapsed();
         frame_times.push(frame_time);
         //println!("Frame time: {:?}", frame_time);

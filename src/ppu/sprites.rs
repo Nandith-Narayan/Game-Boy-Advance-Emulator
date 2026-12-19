@@ -27,8 +27,11 @@ impl Ppu{
                 let mosaic = (attribute_0 & (1<<12)) != 0;
                 let use_8_bit_color = (attribute_0 & (1<<13)) != 0;
                 let x_pos = (attribute_1 & 0x1FF) as usize;
+                let flip_x = (attribute_1 & (1<<12)) != 0;
+                let flip_y = (attribute_1 & (1<<13)) != 0;
 
-                let tile_index = (attribute_2 & 0x3F) as usize;
+                let tile_index = (attribute_2 & 0x3FF) as usize;
+                let priority = ((attribute_2 >> 10) & 0b11) as usize;
                 let palette_bank = ((attribute_2 >> 12) & 0xF) as usize;
 
                 let sprite = Sprite{
@@ -42,11 +45,11 @@ impl Ppu{
                     shape,
                     x_pos,
                     affine_index: 0,
-                    flip_x: false,
-                    flip_y: false,
+                    flip_x,
+                    flip_y,
                     size,
                     tile_index,
-                    priority: 0,
+                    priority,
                     palette_bank,
                 };
                 sprites.push(sprite);
@@ -60,8 +63,17 @@ impl Ppu{
                 if x < sprite.x_pos || x > (sprite.x_pos + sprite.size_x){
                     continue;
                 }
-                let tile_x = (x-sprite.x_pos)/8;
-                let tile_y = (current_y-sprite.y_pos)/8;
+                let mut relative_x = (x-sprite.x_pos);
+                if sprite.flip_x{
+                    relative_x = sprite.size_x  - relative_x ;
+                }
+                let mut relative_y = (current_y-sprite.y_pos);
+                if sprite.flip_y{
+                    relative_y = sprite.size_y  - relative_y;
+                }
+
+                let tile_x = relative_x/8;
+                let tile_y = relative_y/8;
 
                 let tile_base_address;
                 if mem.sprite_mapping_mode{
@@ -71,8 +83,14 @@ impl Ppu{
                     // 2D mapping
                     tile_base_address = 0x10000 + 32*(sprite.tile_index + tile_y*32 + tile_x);
                 }
-                let px = (x-sprite.x_pos)%8;
-                let py = (current_y-sprite.y_pos)%8;
+                let mut px = (relative_x)%8;
+                if sprite.flip_x{
+                    //px = 7-px;
+                }
+                let mut py = (relative_y)%8;
+                if sprite.flip_y{
+                    //py = 7-py;
+                }
 
                 let tile = mem.vram[tile_base_address + 4*py + px/2];
 

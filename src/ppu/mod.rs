@@ -1,4 +1,4 @@
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use crate::cpu::enums::InterruptType;
 use crate::memory::Memory;
 
@@ -15,6 +15,8 @@ pub struct Ppu{
 
     pub frame_buffer: Vec<u32>,
     pub frame_done: bool,
+
+    render_times: Vec<Duration>,
 }
 
 pub fn init() -> Ppu{
@@ -26,6 +28,8 @@ pub fn init() -> Ppu{
 
         frame_buffer: vec![0; 240*160],
         frame_done: false,
+
+        render_times: vec![],
     }
 }
 
@@ -33,6 +37,7 @@ impl Ppu {
     pub fn tick_cycle(&mut self, mem: &mut Memory){
         // Scanline start
         if self.x == 0 && mem.vertical_count < 160{
+            let start = Instant::now();
             if mem.sprites_enabled {
                 self.render_sprites(mem);
             }
@@ -45,6 +50,8 @@ impl Ppu {
                 5 => {self.render_mode_5_scanline(mem);},
                 _ => {}
             }
+            let duration = start.elapsed();
+            self.render_times.push(duration);
         }
 
         // Enter H-Blank
@@ -73,6 +80,14 @@ impl Ppu {
 
             // Enter V-Blank
             if mem.vertical_count == 160{
+                let mut total_time = 0;
+                for time in &self.render_times{
+                    total_time += time.as_nanos();
+                }
+                println!("Total Render Time: {} us", (total_time as f64)/1_000.0);
+                //println!("{:?}", self.render_times);
+
+                self.render_times = vec![];
                 mem.v_blank = true;
                 if mem.enable_v_blank_irq {
                     mem.request_interrupt(InterruptType::VBLANK);
