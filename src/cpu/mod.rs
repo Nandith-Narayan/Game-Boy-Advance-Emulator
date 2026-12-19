@@ -159,5 +159,21 @@ impl Cpu{
     pub fn decrement_r(&mut self, r: usize, val: u32){
         self.regs[self.reg_map[r]] -= val;
     }
+
+    #[inline(always)]
+    pub fn thumb_set_r(&mut self, r: usize, val: u32){
+        self.regs[r] = val;
+    }
+
+    #[inline(always)]
+    pub fn thumb_get_r(&self, r: usize) -> u32{
+        return self.regs[r];
+    }
+
+    #[inline(always)]
+    pub fn thumb_increment_r(&mut self, r: usize, val: u32){
+        self.regs[r] += val;
+    }
+
 }
 

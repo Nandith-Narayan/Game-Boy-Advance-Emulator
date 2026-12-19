@@ -28,13 +28,13 @@ impl Cpu {
         };
 
         if condition {
-            self.set_r(15, ((self.get_r(15)) as i64 + (offset << 1)) as u32);
+            self.thumb_set_r(15, ((self.thumb_get_r(15)) as i64 + (offset << 1)) as u32);
             self.flush_pipeline();
         }
     }
     pub fn thumb_branch_and_exchange(&mut self, inst: u16, mem: &mut Memory) {
         let rs = ((inst >> 3) & 0b1000)| ((inst >> 3) & 0b111);
-        self.set_r(15, self.get_r(rs as usize) & 0xFFFFFFFE);
+        self.thumb_set_r(15, self.thumb_get_r(rs as usize) & 0xFFFFFFFE);
         if self.get_r(rs as usize) & 0x1 == 0{
 
             self.instruction_set = ARM;
@@ -50,7 +50,7 @@ impl Cpu {
             offset |= 0xF000;
         }
 
-        self.set_r(15, ((self.get_r(15) as i32) + (offset as i16 as i32)) as u32);
+        self.thumb_set_r(15, ((self.thumb_get_r(15) as i32) + (offset as i16 as i32)) as u32);
         self.flush_pipeline();
     }
 
