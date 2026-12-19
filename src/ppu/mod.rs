@@ -6,9 +6,12 @@ mod mode_3;
 mod mode_4;
 mod mode_5;
 mod mode_0;
+mod sprites;
 
 pub struct Ppu{
     x: usize,
+    sprite_pixel_buffer: Vec<u32>,
+    sprite_priority_buffer: Vec<usize>,
 
     pub r: Vec<u8>,
     pub g: Vec<u8>,
@@ -21,6 +24,9 @@ pub fn init() -> Ppu{
 
     return Ppu{
         x: 0,
+        sprite_pixel_buffer: vec![0; 240],
+        sprite_priority_buffer: vec![0; 240],
+
         r: vec![0; 240*160],
         g: vec![0; 240*160],
         b: vec![0; 240*160],
@@ -33,6 +39,9 @@ impl Ppu {
     pub fn tick_cycle(&mut self, mem: &mut Memory){
         // Scanline start
         if self.x == 0 && mem.vertical_count < 160{
+            
+            self.render_sprites(mem);
+
             match mem.lcd_bg_mode{
                 0 => {self.render_mode_0_scanline(mem);},
                 
