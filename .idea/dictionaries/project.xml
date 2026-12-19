@@ -6,6 +6,7 @@
       <w>VBLANK</w>
       <w>VCOUNT</w>
       <w>cpsr</w>
+      <w>scanline</w>
       <w>spsr</w>
       <w>vram</w>
     </words>
