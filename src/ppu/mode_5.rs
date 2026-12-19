@@ -7,7 +7,6 @@ impl Ppu{
 
         if mem.vertical_count >= 128{
             for i in base_idx..(base_idx+240) {
-                
                 self.frame_buffer[i] = 0xFF000000;
             }
             return;
