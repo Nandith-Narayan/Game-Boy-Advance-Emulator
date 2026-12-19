@@ -18,7 +18,7 @@ pub struct Memory{
     // Display Memory
     pub palette_ram: [u8; 1<<10],
     pub vram: [u8; 3*(1<<15)],
-    oam: [u8; 1<<10],
+    pub oam: [u8; 1<<10],
 
     // IO Control Registers
     // LCD Control (0x4000000)
@@ -85,7 +85,7 @@ pub fn init() -> Memory{
         sprite_mapping_mode: false,
         bg_enabled: [false; 4],
         sprites_enabled: false,
-        
+
         vertical_count: 0,
         v_blank: false,
         h_blank: false,
