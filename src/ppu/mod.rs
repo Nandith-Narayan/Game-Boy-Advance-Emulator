@@ -39,8 +39,9 @@ impl Ppu {
     pub fn tick_cycle(&mut self, mem: &mut Memory){
         // Scanline start
         if self.x == 0 && mem.vertical_count < 160{
-            
-            self.render_sprites(mem);
+            if mem.sprites_enabled {
+                self.render_sprites(mem);
+            }
 
             match mem.lcd_bg_mode{
                 0 => {self.render_mode_0_scanline(mem);},
