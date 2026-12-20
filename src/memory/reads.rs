@@ -19,13 +19,22 @@ impl Memory{
             // =============== Display Memory ===============
             // 0x05000000-0x050003FF   BG/OBJ Palette RAM        (1 KByte)
             // Mirrored up to 0x05FFFFFF
-            0x05000000..=0x05FFFFFF => get_u32(&self.palette_ram, (address & 0x3FF & !0b11) as usize),
+            0x05000000..=0x05FFFFFF => {
+                let palette_ram = self.palette_ram.read().unwrap();
+                get_u32(&palette_ram[..], (address & 0x3FF & !0b11) as usize)
+            },
             // 0x06000000-0x06017FFF   VRAM - Video RAM          (96 KBytes)
             // Mirrored first up to 0x0601FFFF and then up to 0x06FFFFFF
-            0x06000000..=0x06FFFFFF => get_u32(&self.vram, if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize} & !0b11),
+            0x06000000..=0x06FFFFFF => {
+                let vram = self.vram.read().unwrap();
+                get_u32(&vram[..], if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize} & !0b11)
+            },
             // 0x07000000-0x070003FF   OAM - OBJ Attributes      (1 KByte)
             // Mirrored up to 0x07FFFFFF
-            0x07000000..=0x07FFFFFF => get_u32(&self.oam, (address & 0x3FF & !0b11) as usize),
+            0x07000000..=0x07FFFFFF => {
+                let oam = self.oam.read().unwrap();
+                get_u32(&oam[..], (address & 0x3FF & !0b11) as usize)
+            },
 
             // =============== Game Pak Memory ===============
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
@@ -58,13 +67,22 @@ impl Memory{
             // =============== Display Memory ===============
             // 0x05000000-0x050003FF   BG/OBJ Palette RAM        (1 KByte)
             // Mirrored up to 0x05FFFFFF
-            0x05000000..=0x05FFFFFF => get_u16(&self.palette_ram, (address & 0x3FF & !0b1) as usize),
+            0x05000000..=0x05FFFFFF => {
+                let palette_ram = self.palette_ram.read().unwrap();
+                get_u16(&palette_ram[..], (address & 0x3FF & !0b1) as usize)
+            },
             // 0x06000000-0x06017FFF   VRAM - Video RAM          (96 KBytes)
             // Mirrored first up to 0x0601FFFF and then up to 0x06FFFFFF
-            0x06000000..=0x06FFFFFF => get_u16(&self.vram, if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize } & !0b1),
+            0x06000000..=0x06FFFFFF => {
+                let vram = self.vram.read().unwrap();
+                get_u16(&vram[..], if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize } & !0b1)
+            },
             // 0x07000000-0x070003FF   OAM - OBJ Attributes      (1 KByte)
             // Mirrored up to 0x07FFFFFF
-            0x07000000..=0x07FFFFFF => get_u16(&self.oam, (address & 0x3FF & !0b1) as usize),
+            0x07000000..=0x07FFFFFF => {
+                let oam = self.oam.read().unwrap();
+                get_u16(&oam[..], (address & 0x3FF & !0b1) as usize)
+            },
 
             // =============== Game Pak Memory ===============
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
@@ -96,13 +114,22 @@ impl Memory{
             // =============== Display Memory ===============
             // 0x05000000-0x050003FF   BG/OBJ Palette RAM        (1 KByte)
             // Mirrored up to 0x05FFFFFF
-            0x05000000..=0x05FFFFFF => get_u8(&self.palette_ram, (address & 0x3FF) as usize),
+            0x05000000..=0x05FFFFFF => {
+                let palette_ram = self.palette_ram.read().unwrap();
+                get_u8(&palette_ram[..], (address & 0x3FF) as usize)
+            },
             // 0x06000000-0x06017FFF   VRAM - Video RAM          (96 KBytes)
             // Mirrored first up to 0x0601FFFF and then up to 0x06FFFFFF
-            0x06000000..=0x06FFFFFF => get_u8(&self.vram, if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize }),
+            0x06000000..=0x06FFFFFF => {
+                let vram = self.vram.read().unwrap();
+                get_u8(&vram[..], if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize })
+            },
             // 0x07000000-0x070003FF   OAM - OBJ Attributes      (1 KByte)
             // Mirrored up to 0x07FFFFFF
-            0x07000000..=0x07FFFFFF => get_u8(&self.oam, (address & 0x3FF) as usize),
+            0x07000000..=0x07FFFFFF => {
+                let oam = self.oam.read().unwrap();
+                get_u8(&oam[..], (address & 0x3FF) as usize)
+            },
 
             // =============== Game Pak Memory ===============
             // 0x08000000-0x0DFFFFFF   Game Pak ROM

@@ -1,32 +1,62 @@
+use std::sync::{mpsc, Arc, Mutex};
+use std::sync::mpsc::{Receiver, Sender};
+use std::thread;
 use std::time::{Duration, Instant};
 use crate::cpu::enums::InterruptType;
 use crate::memory::Memory;
+use crate::ppu::renderer::Renderer;
 
-mod mode_3;
-mod mode_4;
-mod mode_5;
-mod mode_0;
-mod sprites;
+pub mod renderer;
 
 pub struct Ppu{
+
+    renderer: Arc<Mutex<Renderer>>,
+    tx: Sender<u8>,
+    rx_done: Receiver<u8>,
+
     x: usize,
     sprite_pixel_buffer: Vec<u32>,
     sprite_priority_buffer: Vec<usize>,
 
-    pub frame_buffer: Vec<u32>,
+    pub frame_buffer: Arc<Mutex<Vec<u32>>>,
     pub frame_done: bool,
 
     render_times: Vec<Duration>,
 }
 
-pub fn init() -> Ppu{
+pub fn init(mem: &mut Memory) -> Ppu{
+    let frame_buffer = Arc::new(Mutex::new(vec![0; 240*160]));
 
+    let renderer = Arc::new(
+                                       Mutex::new(
+                                       Renderer::init(Arc::clone(&mem.vram),
+                                                      Arc::clone(&mem.palette_ram),
+                                                      Arc::clone(&mem.oam),
+                                                      Arc::clone(&frame_buffer))));
+    let renderer_handle = Arc::clone(&renderer);
+
+    let (tx, rx) = mpsc::channel::<u8>();
+    let (tx_done, rx_done) = mpsc::channel::<u8>();
+
+    thread::spawn(move || {
+        loop{
+            let val = rx.recv();
+            renderer_handle.lock().unwrap().render();
+            tx_done.send(10).unwrap();
+            //println!("{:?}", val);
+        }
+    });
+    tx.send(10).unwrap();
     return Ppu{
+        renderer,
+        tx,
+        rx_done,
+
         x: 0,
         sprite_pixel_buffer: vec![0; 240],
         sprite_priority_buffer: vec![0; 240],
 
-        frame_buffer: vec![0; 240*160],
+        frame_buffer,
         frame_done: false,
 
         render_times: vec![],
@@ -38,18 +68,35 @@ impl Ppu {
         // Scanline start
         if self.x == 0 && mem.vertical_count < 160{
             let start = Instant::now();
-            if mem.sprites_enabled {
-                self.render_sprites(mem);
+            self.rx_done.recv().unwrap();
+
+            // explicit scope for mutex lock
+            {
+                let renderer = &mut self.renderer.lock().unwrap();
+                renderer.update(
+                    mem.lcd_bg_mode,
+                    mem.frame_select,
+                    mem.sprite_mapping_mode,
+                    mem.bg_enabled,
+                    mem.sprites_enabled,
+                    mem.vertical_count,
+                    mem.bg_control,
+                    mem.bg_scroll_regs,
+                );
             }
 
-            match mem.lcd_bg_mode{
+            self.tx.send(10).unwrap();
+            if mem.sprites_enabled {
+                //self.render_sprites(mem);
+            }
+            /*match mem.lcd_bg_mode{
                 0 => {self.render_mode_0_scanline(mem);},
-                
+
                 3 => {self.render_mode_3_scanline(mem);},
                 4 => {self.render_mode_4_scanline(mem);},
                 5 => {self.render_mode_5_scanline(mem);},
                 _ => {}
-            }
+            }*/
             let duration = start.elapsed();
             self.render_times.push(duration);
         }
@@ -84,7 +131,7 @@ impl Ppu {
                 for time in &self.render_times{
                     total_time += time.as_nanos();
                 }
-                println!("Total Render Time: {} us", (total_time as f64)/1_000.0);
+                //println!("Total Render Time: {} us", (total_time as f64)/1_000.0);
                 //println!("{:?}", self.render_times);
 
                 self.render_times = vec![];

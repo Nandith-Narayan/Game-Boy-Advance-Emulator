@@ -49,7 +49,7 @@ fn main() {
     //mem.load_rom(String::from("C:/GBA Test/test_asm/test.gba"));
     mem.load_rom(String::from("C:/GBA roms/emerald.gba"));
     let mut cpu = cpu::init();
-    let mut ppu = ppu::init();
+    let mut ppu = ppu::init(&mut mem);
     //let now = Instant::now();
     let n = 200_000;//280_896;//447795;//447795;
     /*for address in 0..4{
@@ -141,8 +141,8 @@ fn main() {
         }
 
         //break;
-
-        window.update_with_buffer(&ppu.frame_buffer, WIDTH, HEIGHT).unwrap();
+        let frame_buffer = ppu.frame_buffer.lock().unwrap();
+        window.update_with_buffer(&frame_buffer, WIDTH, HEIGHT).unwrap();
         let frame_time = start_time.elapsed();
         frame_times.push(frame_time);
         //println!("Frame time: {:?}", frame_time);

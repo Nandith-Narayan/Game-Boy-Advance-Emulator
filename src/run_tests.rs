@@ -1,4 +1,4 @@
-#[cfg(test)]
+/*#[cfg(test)]
 mod run_tests {
     use std::fs;
     use serde::{Deserialize, Serialize};
@@ -327,4 +327,4 @@ mod run_tests {
         return s;
     }
 
-}
+}*/

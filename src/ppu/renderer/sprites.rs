@@ -1,19 +1,23 @@
-use crate::memory::Memory;
-use crate::ppu::Ppu;
+use crate::ppu::renderer::Renderer;
 
-impl Ppu{
+impl Renderer{
 
-    pub fn render_sprites(&mut self, mem: &Memory){
-        let current_y = mem.vertical_count as usize;
+    pub fn render_sprites(&mut self){
+        let current_y = self.vertical_count as usize;
         let sprite_size_chart = [(8, 8), (16, 16), (32, 32), (64, 64),
                                          (16, 8), (32, 8), (32, 16), (64, 32),
                                          (8, 16), (8, 32), (16, 32), (32, 64)];
+        let vram = self.vram.read().unwrap();
+        let palette_ram = self.palette_ram.read().unwrap();
+        let oam = self.oam.read().unwrap();
+        let frame_buffer = &mut self.frame_buffer.lock().unwrap();
+
         // find all sprites that overlap the current scanline
         let mut sprites = vec![];
         for i in 0..128{
-            let attribute_0 = (mem.oam[i*8] as u16) | ((mem.oam[i*8 + 1] as u16) << 8);
-            let attribute_1 = (mem.oam[i*8 + 2] as u16) | ((mem.oam[i*8 + 3] as u16) << 8);
-            let attribute_2 = (mem.oam[i*8 + 4] as u16) | ((mem.oam[i*8 + 5] as u16) << 8);
+            let attribute_0 = (oam[i*8] as u16) | ((oam[i*8 + 1] as u16) << 8);
+            let attribute_1 = (oam[i*8 + 2] as u16) | ((oam[i*8 + 3] as u16) << 8);
+            let attribute_2 = (oam[i*8 + 4] as u16) | ((oam[i*8 + 5] as u16) << 8);
             let y_pos = (attribute_0 & 0xFF) as usize;
             let object_mode = ((attribute_0 >> 8) & 0b11) as u8;
             let shape = ((attribute_0 >> 14) & 0b11) as u8;
@@ -56,7 +60,6 @@ impl Ppu{
             }
         }
 
-
         for x in 0..240{
             self.sprite_pixel_buffer[x] = 0;
             for sprite in &sprites{
@@ -76,23 +79,19 @@ impl Ppu{
                 let tile_y = relative_y/8;
 
                 let tile_base_address;
-                if mem.sprite_mapping_mode{
+                if self.sprite_mapping_mode{
                     // 1D mapping
                     tile_base_address = 0x10000 + 32*(sprite.tile_index + tile_y*(sprite.size_x/8) + tile_x);
                 }else{
                     // 2D mapping
                     tile_base_address = 0x10000 + 32*(sprite.tile_index + tile_y*32 + tile_x);
                 }
-                let mut px = (relative_x)%8;
-                if sprite.flip_x{
-                    //px = 7-px;
-                }
-                let mut py = (relative_y)%8;
-                if sprite.flip_y{
-                    //py = 7-py;
-                }
+                let px = (relative_x)%8;
 
-                let tile = mem.vram[tile_base_address + 4*py + px/2];
+                let py = (relative_y)%8;
+
+
+                let tile = vram[tile_base_address + 4*py + px/2];
 
                 let data;
                 if x % 2 == 0{
@@ -104,8 +103,8 @@ impl Ppu{
                     continue;
                 }
 
-                let p_low = mem.palette_ram[0x200 + sprite.palette_bank*32 + data as usize*2];
-                let p_high = mem.palette_ram[0x200 + sprite.palette_bank*32 + data as usize*2 +1];
+                let p_low = palette_ram[0x200 + sprite.palette_bank*32 + data as usize*2];
+                let p_high = palette_ram[0x200 + sprite.palette_bank*32 + data as usize*2 +1];
 
                 let p = ((p_high as u16)<<8) | (p_low as u16);
                 let argb = (((p & 0b011111) as u32) << 19)

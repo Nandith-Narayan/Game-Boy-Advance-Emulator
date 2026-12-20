@@ -1,4 +1,5 @@
 use std::collections::VecDeque;
+use std::sync::{Arc, RwLock};
 use crate::memory::background_control::BackgroundControl;
 use crate::memory::dma_transfers::DMATransfer;
 
@@ -7,7 +8,7 @@ mod reads;
 mod io_registers;
 mod dma_transfers;
 mod interrupts;
-mod background_control;
+pub mod background_control;
 
 pub struct Memory{
     // General Memory
@@ -16,9 +17,9 @@ pub struct Memory{
     pub wram_on_chip: [u8; 1<<15],
 
     // Display Memory
-    pub palette_ram: [u8; 1<<10],
-    pub vram: [u8; 3*(1<<15)],
-    pub oam: [u8; 1<<10],
+    pub palette_ram: Arc<RwLock<[u8; 1<<10]>>,
+    pub vram: Arc<RwLock<[u8; 3*(1<<15)]>>,
+    pub oam: Arc<RwLock<[u8; 1<<10]>>,
 
     // IO Control Registers
     // LCD Control (0x4000000)
@@ -76,9 +77,9 @@ pub fn init() -> Memory{
         wram_on_chip: [0; 1<<15],
 
         // Display Memory
-        palette_ram: [0; 1<<10],
-        vram: [0; 3*(1<<15)],
-        oam: [0; 1<<10],
+        palette_ram: Arc::new(RwLock::new([0; 1<<10])),
+        vram: Arc::new(RwLock::new([0; 3*(1<<15)])),
+        oam: Arc::new(RwLock::new([0; 1<<10])),
 
         lcd_bg_mode: 3,
         frame_select: false,

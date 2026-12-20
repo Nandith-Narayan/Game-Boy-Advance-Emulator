@@ -19,13 +19,22 @@ impl Memory{
             // =============== Display Memory ===============
             // 0x05000000-0x050003FF   BG/OBJ Palette RAM        (1 KByte)
             // Mirrored up to 0x05FFFFFF
-            0x05000000..=0x05FFFFFF => set_u32(&mut self.palette_ram, (address & 0x3FF & !0b11) as usize, value),
+            0x05000000..=0x05FFFFFF => {
+                let palette_ram = &mut self.palette_ram.write().unwrap();
+                set_u32(&mut palette_ram[..], (address & 0x3FF & !0b11) as usize, value)
+            },
             // 0x06000000-0x06017FFF   VRAM - Video RAM          (96 KBytes)
             // Mirrored first up to 0x0601FFFF and then up to 0x06FFFFFF
-            0x06000000..=0x06FFFFFF => set_u32(&mut self.vram, if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize } & !0b11, value),
+            0x06000000..=0x06FFFFFF => {
+                let vram = &mut self.vram.write().unwrap();
+                set_u32(&mut (vram[..]), if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize } & !0b11, value)
+            },
             // 0x07000000-0x070003FF   OAM - OBJ Attributes      (1 KByte)
             // Mirrored up to 0x07FFFFFF
-            0x07000000..=0x07FFFFFF => set_u32(&mut self.oam, (address & 0x3FF & !0b11) as usize, value),
+            0x07000000..=0x07FFFFFF => {
+                let oam = &mut self.oam.write().unwrap();
+                set_u32(&mut oam[..], (address & 0x3FF & !0b11) as usize, value)
+            },
 
             // =============== Game Pak Memory ===============
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
@@ -56,13 +65,22 @@ impl Memory{
             // =============== Display Memory ===============
             // 0x05000000-0x050003FF   BG/OBJ Palette RAM        (1 KByte)
             // Mirrored up to 0x05FFFFFF
-            0x05000000..=0x05FFFFFF => set_u16(&mut self.palette_ram, (address & 0x3FF & !0b1) as usize, value),
+            0x05000000..=0x05FFFFFF => {
+                let palette_ram = &mut self.palette_ram.write().unwrap();
+                set_u16(&mut palette_ram[..], (address & 0x3FF & !0b1) as usize, value)
+            },
             // 0x06000000-0x06017FFF   VRAM - Video RAM          (96 KBytes)
             // Mirrored first up to 0x0601FFFF and then up to 0x06FFFFFF
-            0x06000000..=0x06FFFFFF => set_u16(&mut self.vram, if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize } & !0b1, value),
+            0x06000000..=0x06FFFFFF => {
+                let vram = &mut self.vram.write().unwrap();
+                set_u16(&mut vram[..], if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize } & !0b1, value)
+            },
             // 0x07000000-0x070003FF   OAM - OBJ Attributes      (1 KByte)
             // Mirrored up to 0x07FFFFFF
-            0x07000000..=0x07FFFFFF => set_u16(&mut self.oam, (address & 0x3FF & !0b1) as usize, value),
+            0x07000000..=0x07FFFFFF => {
+                let oam = &mut self.oam.write().unwrap();
+                set_u16(&mut oam[..], (address & 0x3FF & !0b1) as usize, value)
+            },
 
             // =============== Game Pak Memory ===============
             // 0x08000000-0x0DFFFFFF   Game Pak ROM
@@ -94,8 +112,11 @@ impl Memory{
             // 0x05000000-0x050003FF   BG/OBJ Palette RAM        (1 KByte)
             // Mirrored up to 0x05FFFFFF
             // 8-bit writes to Palette RAM will write to the 16-bit halfword, duplicating the 8-bit value
-            0x05000000..=0x05FFFFFF => {set_u8(&mut self.palette_ram, (address & 0x3FF) as usize & !0b1, value);
-                                        set_u8(&mut self.palette_ram, ((address & 0x3FF) as usize & !0b1) + 1, value)},
+            0x05000000..=0x05FFFFFF => {
+                let palette_ram = &mut self.palette_ram.write().unwrap();
+                set_u8(&mut palette_ram[..], (address & 0x3FF) as usize & !0b1, value);
+                set_u8(&mut palette_ram[..], ((address & 0x3FF) as usize & !0b1) + 1, value)
+            },
             // 0x06000000-0x06017FFF   VRAM - Video RAM          (96 KBytes)
             0x06000000..=0x06FFFFFF => {
                 let base_address = if (address & 0x1FFFF) >= 0x18000 { ((address & 0x1FFFF) - 0x8000) as usize } else { (address & 0x1FFFF) as usize };
@@ -103,8 +124,9 @@ impl Memory{
                 let obj_vram_address = if self.lcd_bg_mode < 3 {0x10000} else {0x14000};
 
                 if base_address < obj_vram_address {
-                    set_u8(&mut self.vram, base_address & !0b1, value);
-                    set_u8(&mut self.vram, (base_address & !0b1) + 1, value);
+                    let vram = &mut self.vram.write().unwrap();
+                    set_u8(&mut vram[..], base_address & !0b1, value);
+                    set_u8(&mut vram[..], (base_address & !0b1) + 1, value);
                 }
             },
             // 0x07000000-0x070003FF   OAM - OBJ Attributes      (1 KByte)

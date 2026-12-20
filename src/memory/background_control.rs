@@ -1,3 +1,4 @@
+#[derive(Copy, Clone)]
 pub struct BackgroundControl {
     pub priority: usize,
     pub tile_block: usize,
