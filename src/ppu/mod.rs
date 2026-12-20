@@ -1,4 +1,5 @@
 use std::sync::{mpsc, Arc, Mutex};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -11,8 +12,7 @@ pub mod renderer;
 pub struct Ppu{
 
     renderer: Arc<Mutex<Renderer>>,
-    tx: Sender<u8>,
-    rx_done: Receiver<u8>,
+    scanline_ready: Arc<AtomicBool>,
 
     x: usize,
     sprite_pixel_buffer: Vec<u32>,
@@ -35,22 +35,23 @@ pub fn init(mem: &mut Memory) -> Ppu{
                                                       Arc::clone(&frame_buffer))));
     let renderer_handle = Arc::clone(&renderer);
 
-    let (tx, rx) = mpsc::channel::<u8>();
-    let (tx_done, rx_done) = mpsc::channel::<u8>();
+
+    let scanline_ready = Arc::new(AtomicBool::new(true));
+    let scanline_ready_handle = Arc::clone(&scanline_ready);
 
     thread::spawn(move || {
         loop{
-            let val = rx.recv();
+            while !scanline_ready_handle.load(Ordering::Acquire){
+
+            }
             renderer_handle.lock().unwrap().render();
-            tx_done.send(10).unwrap();
-            //println!("{:?}", val);
+            scanline_ready_handle.store(false, Ordering::Release);
+
         }
     });
-    tx.send(10).unwrap();
     return Ppu{
         renderer,
-        tx,
-        rx_done,
+        scanline_ready,
 
         x: 0,
         sprite_pixel_buffer: vec![0; 240],
@@ -68,7 +69,10 @@ impl Ppu {
         // Scanline start
         if self.x == 0 && mem.vertical_count < 160{
             let start = Instant::now();
-            self.rx_done.recv().unwrap();
+            // Block until previous the scanline is complete before starting a new scanline
+            while self.scanline_ready.load(Ordering::Acquire){
+
+            }
 
             // explicit scope for mutex lock
             {
@@ -85,7 +89,9 @@ impl Ppu {
                 );
             }
 
-            self.tx.send(10).unwrap();
+            // Request the worker thread to render a scanline
+            self.scanline_ready.store(true, Ordering::Release);
+
             if mem.sprites_enabled {
                 //self.render_sprites(mem);
             }
