@@ -99,7 +99,7 @@ impl Renderer{
                 let tile = vram[tile_base_address + 4*py + px/2];
 
                 let data;
-                if (x % 2 == 0) != sprite.flip_x{
+                if (px % 2 == 0) != sprite.flip_x{
                     data = tile & 0xF;
                 }else{
                     data = (tile >> 4) & 0xF;
