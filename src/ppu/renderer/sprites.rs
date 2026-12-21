@@ -68,11 +68,11 @@ impl Renderer{
                 }
                 let mut relative_x = (x-sprite.x_pos);
                 if sprite.flip_x{
-                    relative_x = sprite.size_x  - relative_x ;
+                    relative_x = sprite.size_x -1 - relative_x;
                 }
                 let mut relative_y = (current_y-sprite.y_pos);
                 if sprite.flip_y{
-                    relative_y = sprite.size_y  - relative_y;
+                    relative_y = sprite.size_y -1 - relative_y;
                 }
 
                 let tile_x = relative_x/8;
@@ -94,7 +94,7 @@ impl Renderer{
                 let tile = vram[tile_base_address + 4*py + px/2];
 
                 let data;
-                if x % 2 == 0{
+                if (x % 2 == 0) != sprite.flip_x{
                     data = tile & 0xF;
                 }else{
                     data = (tile >> 4) & 0xF;
