@@ -1,3 +1,4 @@
+use crate::pixel_to_argb;
 use crate::ppu::renderer::Renderer;
 
 impl Renderer{
@@ -62,8 +63,12 @@ impl Renderer{
 
         for x in 0..240{
             self.sprite_pixel_buffer[x] = 0;
+            self.sprite_priority_buffer[x] = 10;
             for sprite in &sprites{
                 if x < sprite.x_pos || x > (sprite.x_pos + sprite.size_x){
+                    continue;
+                }
+                if sprite.priority > self.sprite_priority_buffer[x]{
                     continue;
                 }
                 let mut relative_x = (x-sprite.x_pos);
@@ -107,10 +112,8 @@ impl Renderer{
                 let p_high = palette_ram[0x200 + sprite.palette_bank*32 + data as usize*2 +1];
 
                 let p = ((p_high as u16)<<8) | (p_low as u16);
-                let argb = (((p & 0b011111) as u32) << 19)
-                              | ((((p>>5) & 0b011111) as u32) << 11)
-                              | ((((p>>10) & 0b011111) as u32) << 3)
-                              | 0xFF000000;
+                let argb = pixel_to_argb!(p);
+
                 self.sprite_pixel_buffer[x] = argb;
                 self.sprite_priority_buffer[x] = sprite.priority;
 

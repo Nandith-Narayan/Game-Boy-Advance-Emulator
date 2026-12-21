@@ -96,3 +96,13 @@ impl Renderer {
         self.bg_scroll_regs = bg_scroll_regs;
     }
 }
+
+
+#[macro_export] macro_rules! pixel_to_argb {
+    ($p:ident) => {
+        ((($p & 0b011111) as u32) << 19)
+        | (((($p>>5) & 0b011111) as u32) << 11)
+        | (((($p>>10) & 0b011111) as u32) << 3)
+        | 0xFF000000
+    };
+}

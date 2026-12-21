@@ -1,4 +1,4 @@
-use crate::memory::Memory;
+use crate::pixel_to_argb;
 use crate::ppu::renderer::Renderer;
 
 impl Renderer{
@@ -25,10 +25,7 @@ impl Renderer{
             let p_high = vram[(vram_base_idx+i)*2 + 1 + frame_offset];
             let p = ((p_high as u16)<<8) | (p_low as u16);
 
-            let argb = (((p & 0b011111) as u32) << 19)
-                | ((((p>>5) & 0b011111) as u32) << 11)
-                | ((((p>>10) & 0b011111) as u32) << 3)
-                | 0xFF000000;
+            let argb = pixel_to_argb!(p);
             frame_buffer[base_idx+i] = argb;
         }
         for i in (base_idx+160)..(base_idx+240) {

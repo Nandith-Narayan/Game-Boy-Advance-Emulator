@@ -1,3 +1,4 @@
+use crate::pixel_to_argb;
 use crate::ppu::renderer::Renderer;
 
 impl Renderer{
@@ -13,10 +14,8 @@ impl Renderer{
 
 
             let p = ((p_high as u16)<<8) | (p_low as u16);
-            let argb = (((p & 0b011111) as u32) << 19)
-                | ((((p>>5) & 0b011111) as u32) << 11)
-                | ((((p>>10) & 0b011111) as u32) << 3)
-                | 0xFF000000;
+            let argb = pixel_to_argb!(p);
+
             frame_buffer[i] = argb;
         }
     }

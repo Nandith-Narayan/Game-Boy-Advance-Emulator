@@ -1,4 +1,7 @@
+use crate::pixel_to_argb;
 use crate::ppu::renderer::Renderer;
+
+
 
 impl Renderer{
     pub fn render_mode_0_scanline(&mut self){
@@ -17,10 +20,7 @@ impl Renderer{
         let frame_buffer = &mut self.frame_buffer.lock().unwrap();
 
         let default_p =  (palette_ram[0] as u16) | ((palette_ram[1] as u16) << 8);
-        let default_argb = (((default_p & 0b011111) as u32) << 19)
-            | ((((default_p>>5) & 0b011111) as u32) << 11)
-            | ((((default_p>>10) & 0b011111) as u32) << 3)
-            | 0xFF000000;
+        let default_argb = pixel_to_argb!(default_p);
 
         for x in 0usize..240 {
             frame_buffer[x + base_idx] = default_argb;
@@ -115,10 +115,8 @@ impl Renderer{
                 let p_high = palette_ram[palette_bank*32 + data as usize*2 +1];
 
                 let p = ((p_high as u16)<<8) | (p_low as u16);
-                let argb = (((p & 0b011111) as u32) << 19)
-                              | ((((p>>5) & 0b011111) as u32) << 11)
-                              | ((((p>>10) & 0b011111) as u32) << 3)
-                              | 0xFF000000;
+                let argb = pixel_to_argb!(p);
+
                 frame_buffer[x + base_idx] = argb;
 
                 break;
