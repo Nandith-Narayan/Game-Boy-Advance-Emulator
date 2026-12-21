@@ -26,7 +26,7 @@ impl Renderer{
 
             let (size_x, size_y) = sprite_size_chart[(size | (shape << 2)) as usize];
             // Check if the current scanline is within the sprite bounds
-            if current_y >= y_pos && current_y <= (y_pos + size_y) && object_mode==0{
+            if current_y >= y_pos && current_y < (y_pos + size_y) && object_mode==0{
 
                 let gfx_mode = ((attribute_0 >> 10) & 0b11) as u8;
                 let mosaic = (attribute_0 & (1<<12)) != 0;
@@ -65,7 +65,7 @@ impl Renderer{
             self.sprite_pixel_buffer[x] = 0;
             self.sprite_priority_buffer[x] = 10;
             for sprite in &sprites{
-                if x < sprite.x_pos || x > (sprite.x_pos + sprite.size_x){
+                if x < sprite.x_pos || x >= (sprite.x_pos + sprite.size_x){
                     continue;
                 }
                 if sprite.priority > self.sprite_priority_buffer[x]{
