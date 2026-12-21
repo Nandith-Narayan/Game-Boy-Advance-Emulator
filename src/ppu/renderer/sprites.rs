@@ -26,7 +26,7 @@ impl Renderer{
 
             let (size_x, size_y) = sprite_size_chart[(size | (shape << 2)) as usize];
             // Check if the current scanline is within the sprite bounds
-            if current_y >= y_pos && current_y < (y_pos + size_y) && object_mode==0{
+            if (current_y) < ((y_pos + size_y) & 0xFF) && object_mode==0{
 
                 let gfx_mode = ((attribute_0 >> 10) & 0b11) as u8;
                 let mosaic = (attribute_0 & (1<<12)) != 0;
@@ -75,7 +75,7 @@ impl Renderer{
                 if sprite.flip_x{
                     relative_x = sprite.size_x -1 - relative_x;
                 }
-                let mut relative_y = (current_y-sprite.y_pos);
+                let mut relative_y = (current_y as u8).wrapping_sub(sprite.y_pos as u8) as usize;
                 if sprite.flip_y{
                     relative_y = sprite.size_y -1 - relative_y;
                 }
