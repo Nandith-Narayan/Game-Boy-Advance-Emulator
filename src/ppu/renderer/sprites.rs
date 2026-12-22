@@ -71,17 +71,17 @@ impl Renderer{
                 if sprite.priority > self.sprite_priority_buffer[x]{
                     continue;
                 }
-                let mut relative_x = (x-sprite.x_pos);
+                let mut texture_x = (x-sprite.x_pos);
                 if sprite.flip_x{
-                    relative_x = sprite.size_x -1 - relative_x;
+                    texture_x = sprite.size_x -1 - texture_x;
                 }
-                let mut relative_y = (current_y as u8).wrapping_sub(sprite.y_pos as u8) as usize;
+                let mut texture_y = (current_y as u8).wrapping_sub(sprite.y_pos as u8) as usize;
                 if sprite.flip_y{
-                    relative_y = sprite.size_y -1 - relative_y;
+                    texture_y = sprite.size_y -1 - texture_y;
                 }
 
-                let tile_x = relative_x/8;
-                let tile_y = relative_y/8;
+                let tile_x = texture_x/8;
+                let tile_y = texture_y/8;
 
                 let tile_number;
                 if self.sprite_mapping_mode{
@@ -91,10 +91,8 @@ impl Renderer{
                     // 2D mapping
                     tile_number = sprite.tile_index + tile_y*32 + tile_x;
                 }
-                let px = (relative_x)%8;
-
-
-                let py = (relative_y)%8;
+                let px = (texture_x)%8;
+                let py = (texture_y)%8;
 
 
                 let tile = vram[0x10000 + 32*(tile_number) + 4*py + px/2];
