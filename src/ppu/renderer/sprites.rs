@@ -106,13 +106,7 @@ impl Renderer{
                 let p_low;
                 let p_high;
                 if sprite.use_8_bit_color {
-                    let data;
-                    if px % 2 == 0 {
-                        data = tile & 0xF;
-                    } else {
-                        data = (tile >> 4) & 0xF;
-                    }
-                    if data == 0 {
+                    if tile == 0 {
                         continue;
                     }
 
