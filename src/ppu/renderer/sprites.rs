@@ -83,23 +83,24 @@ impl Renderer{
                 let tile_x = relative_x/8;
                 let tile_y = relative_y/8;
 
-                let tile_base_address;
+                let tile_number;
                 if self.sprite_mapping_mode{
                     // 1D mapping
-                    tile_base_address = 0x10000 + 32*(sprite.tile_index + tile_y*(sprite.size_x/8) + tile_x);
+                    tile_number = sprite.tile_index + tile_y*(sprite.size_x/8) + tile_x;
                 }else{
                     // 2D mapping
-                    tile_base_address = 0x10000 + 32*(sprite.tile_index + tile_y*32 + tile_x);
+                    tile_number = sprite.tile_index + tile_y*32 + tile_x;
                 }
                 let px = (relative_x)%8;
+
 
                 let py = (relative_y)%8;
 
 
-                let tile = vram[tile_base_address + 4*py + px/2];
+                let tile = vram[0x10000 + 32*(tile_number) + 4*py + px/2];
 
                 let data;
-                if (px % 2 == 0) != sprite.flip_x{
+                if px % 2 == 0{
                     data = tile & 0xF;
                 }else{
                     data = (tile >> 4) & 0xF;
