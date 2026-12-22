@@ -122,14 +122,14 @@ impl Renderer{
                 if self.sprite_mapping_mode{
                     // 1D mapping
                     if sprite.use_8_bit_color{
-                        tile_number = sprite.tile_index + tile_y * (sprite.size_x/8) + 2*tile_x;
+                        tile_number = sprite.tile_index + 2*tile_y * (sprite.size_x/8) + 2*tile_x;
                     }else {
                         tile_number = sprite.tile_index + tile_y * (sprite.size_x/8) + tile_x;
                     }
                 }else{
                     // 2D mapping
                     if sprite.use_8_bit_color {
-                        tile_number = sprite.tile_index + 64*tile_y + 2*tile_x;
+                        tile_number = sprite.tile_index + 32*tile_y + 2*tile_x;
                     }else{
                         tile_number = sprite.tile_index + 32*tile_y + tile_x;
                     }

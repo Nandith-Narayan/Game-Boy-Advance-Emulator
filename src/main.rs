@@ -43,7 +43,7 @@ fn main() {
             panic!("{}", e);
         });
     // 0 = uncapped FPS, default cap is 250FPS if set_target_fps is not called
-    window.set_target_fps(120);
+    window.set_target_fps(0);
     let mut mem = memory::init();
     mem.load_bios(String::from("C:/GBA roms/open_source_gba_bios.bin"));
     //mem.load_rom(String::from("C:/GBA Test/test_asm/test.gba"));
