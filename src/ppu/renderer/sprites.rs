@@ -11,7 +11,6 @@ impl Renderer{
         let vram = self.vram.read().unwrap();
         let palette_ram = self.palette_ram.read().unwrap();
         let oam = self.oam.read().unwrap();
-        let frame_buffer = &mut self.frame_buffer.lock().unwrap();
 
         // find all sprites that overlap the current scanline
         let mut sprites = vec![];
@@ -26,12 +25,12 @@ impl Renderer{
 
             let (size_x, size_y) = sprite_size_chart[(size | (shape << 2)) as usize];
             // Check if the current scanline is within the sprite bounds
-            if ((current_y as u8).wrapping_sub(y_pos as u8) as usize) < size_y && object_mode==0{
-
+            if ((current_y as u8).wrapping_sub(y_pos as u8) as usize) < size_y && (object_mode!=0b10){
                 let gfx_mode = ((attribute_0 >> 10) & 0b11) as u8;
                 let mosaic = (attribute_0 & (1<<12)) != 0;
                 let use_8_bit_color = (attribute_0 & (1<<13)) != 0;
                 let x_pos = (attribute_1 & 0x1FF) as usize;
+                let affine_index = ((attribute_1 >> 9) & 0x1F) as usize;
                 let flip_x = (attribute_1 & (1<<12)) != 0;
                 let flip_y = (attribute_1 & (1<<13)) != 0;
 
@@ -42,14 +41,14 @@ impl Renderer{
                 let sprite = Sprite{
                     size_x,
                     size_y,
-                    y_pos: y_pos as usize,
+                    y_pos: y_pos,
                     object_mode,
                     gfx_mode,
                     mosaic,
                     use_8_bit_color,
                     shape,
                     x_pos,
-                    affine_index: 0,
+                    affine_index,
                     flip_x,
                     flip_y,
                     size,
@@ -86,36 +85,58 @@ impl Renderer{
                 let tile_number;
                 if self.sprite_mapping_mode{
                     // 1D mapping
-                    tile_number = sprite.tile_index + tile_y*(sprite.size_x/8) + tile_x;
+                    if sprite.use_8_bit_color{
+                        tile_number = sprite.tile_index + tile_y * (sprite.size_x/8) + 2*tile_x;
+                    }else {
+                        tile_number = sprite.tile_index + tile_y * (sprite.size_x/8) + tile_x;
+                    }
                 }else{
                     // 2D mapping
-                    tile_number = sprite.tile_index + tile_y*32 + tile_x;
+                    if sprite.use_8_bit_color {
+                        tile_number = sprite.tile_index + 64*tile_y + 2*tile_x;
+                    }else{
+                        tile_number = sprite.tile_index + 32*tile_y + tile_x;
+                    }
                 }
                 let px = (texture_x)%8;
                 let py = (texture_y)%8;
 
 
                 let tile = vram[0x10000 + 32*(tile_number) + 4*py + px/2];
+                let p_low;
+                let p_high;
+                if sprite.use_8_bit_color {
+                    let data;
+                    if px % 2 == 0 {
+                        data = tile & 0xF;
+                    } else {
+                        data = (tile >> 4) & 0xF;
+                    }
+                    if data == 0 {
+                        continue;
+                    }
 
-                let data;
-                if px % 2 == 0{
-                    data = tile & 0xF;
+                    p_low = palette_ram[0x200 + (tile as usize)*2];
+                    p_high = palette_ram[0x200 + (tile as usize)*2 + 1];
                 }else{
-                    data = (tile >> 4) & 0xF;
-                }
-                if data == 0{
-                    continue;
-                }
+                    let data;
+                    if px % 2 == 0 {
+                        data = tile & 0xF;
+                    } else {
+                        data = (tile >> 4) & 0xF;
+                    }
+                    if data == 0 {
+                        continue;
+                    }
 
-                let p_low = palette_ram[0x200 + sprite.palette_bank*32 + data as usize*2];
-                let p_high = palette_ram[0x200 + sprite.palette_bank*32 + data as usize*2 +1];
-
+                    p_low = palette_ram[0x200 + sprite.palette_bank*32 + data as usize*2];
+                    p_high = palette_ram[0x200 + sprite.palette_bank*32 + data as usize*2 +1];
+                }
                 let p = ((p_high as u16)<<8) | (p_low as u16);
                 let argb = pixel_to_argb!(p);
 
                 self.sprite_pixel_buffer[x] = argb;
                 self.sprite_priority_buffer[x] = sprite.priority;
-
             }
         }
 
