@@ -26,7 +26,7 @@ impl Renderer{
 
             let (size_x, size_y) = sprite_size_chart[(size | (shape << 2)) as usize];
             // Check if the current scanline is within the sprite bounds
-            if (current_y) < ((y_pos + size_y) & 0xFF) && object_mode==0{
+            if ((current_y as u8).wrapping_sub(y_pos as u8) as usize) < size_y && object_mode==0{
 
                 let gfx_mode = ((attribute_0 >> 10) & 0b11) as u8;
                 let mosaic = (attribute_0 & (1<<12)) != 0;
