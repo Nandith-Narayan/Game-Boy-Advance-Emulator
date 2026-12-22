@@ -16,7 +16,7 @@ impl Renderer{
 
         // Find all sprites that overlap the current scanline
         let mut sprites = vec![];
-        for i in 0..128{
+        for i in (0..128).rev(){
             let attribute_0 = (oam[i*8] as u16) | ((oam[i*8 + 1] as u16) << 8);
             let attribute_1 = (oam[i*8 + 2] as u16) | ((oam[i*8 + 3] as u16) << 8);
             let attribute_2 = (oam[i*8 + 4] as u16) | ((oam[i*8 + 5] as u16) << 8);
