@@ -76,7 +76,8 @@ impl Renderer{
             for sprite in &sprites{
                 let bounding_box_w = if sprite.object_mode == 0b11 {2*sprite.size_x} else {sprite.size_x};
                 let bounding_box_h = if sprite.object_mode == 0b11 {2*sprite.size_y} else {sprite.size_y};
-                if x < sprite.x_pos || x >= (sprite.x_pos + bounding_box_w){
+                //println!("x: {}, x_pos: {}", x, sprite.x_pos);
+                if (x.wrapping_sub(sprite.x_pos) & 0x1FF) >= bounding_box_w{
                     continue;
                 }
                 if sprite.priority > self.sprite_priority_buffer[x]{
@@ -87,7 +88,7 @@ impl Renderer{
                 let mut texture_y;
                 // Regular sprite
                 if sprite.object_mode == 0 {
-                    texture_x = (x - sprite.x_pos);
+                    texture_x = x.wrapping_sub(sprite.x_pos) & 0x1FF;
                     if sprite.flip_x {
                         texture_x = sprite.size_x - 1 - texture_x;
                     }
