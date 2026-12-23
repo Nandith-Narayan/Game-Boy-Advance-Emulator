@@ -139,10 +139,11 @@ impl Renderer{
                 let py = (texture_y)%8;
 
 
-                let tile = vram[0x10000 + 32*(tile_number) + 4*py + px/2];
+
                 let p_low;
                 let p_high;
                 if sprite.use_8_bit_color {
+                    let tile = vram[0x10000 + 32*(tile_number & !0x1) + 8*py + px];
                     if tile == 0 {
                         continue;
                     }
@@ -150,6 +151,7 @@ impl Renderer{
                     p_low = palette_ram[0x200 + (tile as usize)*2];
                     p_high = palette_ram[0x200 + (tile as usize)*2 + 1];
                 }else{
+                    let tile = vram[0x10000 + 32*(tile_number) + 4*py + px/2];
                     let data;
                     if px % 2 == 0 {
                         data = tile & 0xF;
