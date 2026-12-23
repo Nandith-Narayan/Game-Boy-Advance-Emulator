@@ -81,7 +81,7 @@ impl Renderer{
                 let flip_y = (map_entry & (1 << 11)) != 0;
                 let palette_bank = ((map_entry >> 12) & 0xF) as usize;
 
-                let tile_addr = 0x4000*self.bg_control[bg_idx].tile_block + 32*tile_number;
+
 
                 let px;
                 if flip_x{
@@ -97,22 +97,39 @@ impl Renderer{
                     py = (self.vertical_count as usize + y_scroll) % 8;
                 }
 
-                let byte_addr = tile_addr + 4*py + px/2;
+                let tile_base_addr = 0x4000*self.bg_control[bg_idx].tile_block;
 
-                let mut data = vram[byte_addr];
 
-                if px % 2 == 1{
-                    data >>= 4;
+                let p_low;
+                let p_high;
+
+                if self.bg_control[bg_idx].use_8_bits_per_pixel{
+                    let byte_addr = tile_base_addr + (64*tile_number) + 8*py + px;
+                    let data = vram[byte_addr];
+
+                    if data == 0{
+                        continue;
+                    }
+
+                    p_low = palette_ram[data as usize*2];
+                    p_high = palette_ram[data as usize*2 + 1];
+                }else{
+                    let byte_addr = tile_base_addr + (32*tile_number) + 4*py + px/2;
+                    let mut data = vram[byte_addr];
+
+                    if px % 2 == 1{
+                        data >>= 4;
+                    }
+                    data = data & 0xF;
+
+                    if data == 0{
+                        continue;
+                    }
+
+                    p_low = palette_ram[palette_bank*32 + data as usize*2];
+                    p_high = palette_ram[palette_bank*32 + data as usize*2 + 1];
                 }
 
-                data = data & 0xF;
-
-                if data == 0{
-                    continue;
-                }
-
-                let p_low = palette_ram[palette_bank*32 + data as usize*2];
-                let p_high = palette_ram[palette_bank*32 + data as usize*2 +1];
 
                 let p = ((p_high as u16)<<8) | (p_low as u16);
                 let argb = pixel_to_argb!(p);
