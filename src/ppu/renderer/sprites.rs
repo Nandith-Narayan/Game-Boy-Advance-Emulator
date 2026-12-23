@@ -107,7 +107,7 @@ impl Renderer{
                     let pd = affine_matrix_values[sprite.affine_index*4 + 3] as i16;
 
                     let signed_texture_x = (sprite.size_x as i32)/2 + (((pa as i32) * dx + (pb as i32) * dy) / 256);
-                    let signed_texture_y = (sprite.size_x as i32)/2 + (((pc as i32) * dx + (pd as i32) * dy) / 256);
+                    let signed_texture_y = (sprite.size_y as i32)/2 + (((pc as i32) * dx + (pd as i32) * dy) / 256);
 
                     if signed_texture_x < 0 || signed_texture_x >= sprite.size_x as i32 || signed_texture_y < 0 || signed_texture_y >= sprite.size_y as i32 {
                         continue;
