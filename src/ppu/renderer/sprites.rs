@@ -1,3 +1,4 @@
+use std::time::Instant;
 use crate::pixel_to_argb;
 use crate::ppu::renderer::Renderer;
 
@@ -13,6 +14,7 @@ impl Renderer{
         let oam = self.oam.read().unwrap();
 
         let mut affine_matrix_values = [0u16; 32*4];
+        let start = Instant::now();
 
         // Find all sprites that overlap the current scanline
         let mut sprites = vec![];
@@ -172,9 +174,6 @@ impl Renderer{
                 self.sprite_priority_buffer[x] = sprite.priority;
             }
         }
-
-
-
 
     }
 

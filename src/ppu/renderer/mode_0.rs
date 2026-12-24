@@ -138,14 +138,7 @@ impl Renderer{
 
                 break;
             }
-
-            /*let p_low = mem.vram[i*2];
-            let p_high = mem.vram[i*2 +1];
-
-            let p = ((p_high as u16)<<8) | (p_low as u16);
-            self.r[i] = ((p & 0b011111) as u8) << 3;
-            self.g[i] = (((p>>5) & 0b011111) as u8) << 3;
-            self.b[i] = (((p>>10) & 0b011111) as u8) << 3;*/
+            
         }
     }
 }
