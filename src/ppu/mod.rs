@@ -36,13 +36,13 @@ pub fn init(mem: &mut Memory) -> Ppu{
     let renderer_handle = Arc::clone(&renderer);
 
 
-    let scanline_ready = Arc::new(AtomicBool::new(true));
+    let scanline_ready = Arc::new(AtomicBool::new(false));
     let scanline_ready_handle = Arc::clone(&scanline_ready);
 
     thread::spawn(move || {
         loop{
             while !scanline_ready_handle.load(Ordering::Acquire){
-
+                std::hint::spin_loop();
             }
             renderer_handle.lock().unwrap().render();
             scanline_ready_handle.store(false, Ordering::Release);
@@ -71,8 +71,9 @@ impl Ppu {
             let start = Instant::now();
             // Block until previous the scanline is complete before starting a new scanline
             while self.scanline_ready.load(Ordering::Acquire){
-
+                std::hint::spin_loop();
             }
+
 
             // explicit scope for mutex lock
             {
