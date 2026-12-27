@@ -67,7 +67,7 @@ impl Renderer {
         }
 
         match self.lcd_bg_mode{
-            0 => {self.render_mode_0_scanline();},
+            0 => {self.render_mode_0_scanline_new();},
             1 => {self.render_mode_0_scanline();},
 
             3 => {self.render_mode_3_scanline();},
