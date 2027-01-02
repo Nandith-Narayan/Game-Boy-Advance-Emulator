@@ -20,8 +20,8 @@ pub struct WindowControl {
 impl WindowControl{
     pub fn new() -> WindowControl{
         WindowControl{
-            win0_enabled: true,
-            win1_enabled: true,
+            win0_enabled: false,
+            win1_enabled: false,
             win0_mask: 0,
             win1_mask: 0,
             win_out_mask: 0,

@@ -7,7 +7,7 @@ use crate::memory::window_control::WindowControl;
 mod writes;
 mod reads;
 mod io_registers;
-mod dma_transfers;
+pub mod dma_transfers;
 mod interrupts;
 pub mod background_control;
 pub mod blend_control;
@@ -70,8 +70,7 @@ pub struct Memory{
     pub sram: [u8; 1<<16],
 
     // DMA configs
-    pub dma_h_blank_list: VecDeque<DMATransfer>,
-    pub dma_v_blank_list: VecDeque<DMATransfer>,
+    pub dma_transfers: [DMATransfer; 4],
 }
 
 pub fn init() -> Memory{
@@ -125,8 +124,7 @@ pub fn init() -> Memory{
         rom: vec![0; 3*(1<<25)],
         sram: [0; 1<<16],
 
-        dma_h_blank_list: VecDeque::new(),
-        dma_v_blank_list: VecDeque::new(),
+        dma_transfers: [DMATransfer::new(); 4],
     };
 }
 

@@ -269,23 +269,20 @@ impl Memory{
                             _ => SPECIAL
                         },
                         raise_irq,
+                        enabled: true,
                     };
 
                     if self.dma_source_addr[dma_channel] >= 0x08000000 && self.dma_source_addr[dma_channel]<= 0x0DFFFFFF{
                         dma_transfer.source_adjustment = DMASourceAdjustment::INCREMENT;
                     }
-
+                    self.dma_transfers[dma_channel] = dma_transfer;
                     /*println!("Initiated DMA Transfer {:?}", dma_transfer);
                     println!("DMA Transfer Src {:#x}", self.dma_source_addr[dma_channel]);
                     println!("DMA Transfer Dest {:#x}", self.dma_destination_addr[dma_channel]);*/
-
                     if dma_transfer.timing_mode == IMMEDIATE{
-                        dma_transfer.start(self);
-                    }else if dma_transfer.timing_mode == HBLANK{
-                        self.dma_h_blank_list.push_back(dma_transfer);
-                    }else if dma_transfer.timing_mode == VBLANK{
-                        self.dma_v_blank_list.push_back(dma_transfer);
+                        self.start_dma_transfer(dma_channel);
                     }
+
                 }
             },
 

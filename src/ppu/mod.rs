@@ -4,6 +4,7 @@ use std::sync::mpsc::{Receiver, Sender};
 use std::thread;
 use std::time::{Duration, Instant};
 use crate::cpu::enums::InterruptType;
+use crate::memory::dma_transfers::DMATimingMode;
 use crate::memory::Memory;
 use crate::ppu::renderer::Renderer;
 
@@ -115,11 +116,9 @@ impl Ppu {
             if mem.enable_h_blank_irq {
                 mem.request_interrupt(InterruptType::HBLANK);
             }
-            if mem.dma_h_blank_list.len() > 0{
-                let dma_transfer = mem.dma_h_blank_list.pop_front().unwrap();
-                dma_transfer.start(mem);
-                if dma_transfer.repeat{
-                    mem.dma_h_blank_list.push_front(dma_transfer);
+            for dma_channel in 0..4{
+                if mem.dma_transfers[dma_channel].enabled && mem.dma_transfers[dma_channel].timing_mode == DMATimingMode::HBLANK{
+                    mem.start_dma_transfer(dma_channel);
                 }
             }
             self.x += 1;
@@ -150,11 +149,9 @@ impl Ppu {
                 if mem.enable_v_blank_irq {
                     mem.request_interrupt(InterruptType::VBLANK);
                 }
-                if mem.dma_v_blank_list.len() > 0{
-                    let dma_transfer = mem.dma_v_blank_list.pop_front().unwrap();
-                    dma_transfer.start(mem);
-                    if dma_transfer.repeat{
-                        mem.dma_v_blank_list.push_front(dma_transfer);
+                for dma_channel in 0..4{
+                    if mem.dma_transfers[dma_channel].enabled && mem.dma_transfers[dma_channel].timing_mode == DMATimingMode::VBLANK{
+                        mem.start_dma_transfer(dma_channel);
                     }
                 }
                 //println!("DISPSTAT: {:x}, IF: {:x}", mem.read_16(0x04000004), mem.read_16(0x04000202));
