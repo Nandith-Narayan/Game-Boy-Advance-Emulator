@@ -117,7 +117,7 @@ impl Ppu {
                 mem.request_interrupt(InterruptType::HBLANK);
             }
             for dma_channel in 0..4{
-                if mem.dma_transfers[dma_channel].enabled && mem.dma_transfers[dma_channel].timing_mode == DMATimingMode::HBLANK{
+                if mem.dma_transfers[dma_channel].timing_mode == DMATimingMode::HBLANK{
                     mem.start_dma_transfer(dma_channel);
                 }
             }
@@ -150,7 +150,7 @@ impl Ppu {
                     mem.request_interrupt(InterruptType::VBLANK);
                 }
                 for dma_channel in 0..4{
-                    if mem.dma_transfers[dma_channel].enabled && mem.dma_transfers[dma_channel].timing_mode == DMATimingMode::VBLANK{
+                    if mem.dma_transfers[dma_channel].timing_mode == DMATimingMode::VBLANK{
                         mem.start_dma_transfer(dma_channel);
                     }
                 }

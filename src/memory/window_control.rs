@@ -24,7 +24,7 @@ impl WindowControl{
             win1_enabled: false,
             win0_mask: 0,
             win1_mask: 0,
-            win_out_mask: 0,
+            win_out_mask: 0xFF,
             win_sprite_mask: 0,
             win0_left: 0,
             win0_right: 0,

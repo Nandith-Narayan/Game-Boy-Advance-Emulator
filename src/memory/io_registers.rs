@@ -144,7 +144,13 @@ impl Memory{
             0x47 => {self.win_control.win1_top = val;},
             0x48 => {self.win_control.win0_mask = val;},
             0x49 => {self.win_control.win1_mask = val;},
-            0x4A => {self.win_control.win_out_mask = val;},
+            0x4A => {
+                if (val & 0b1110_0000) == 0{
+                    self.win_control.win_out_mask = 0xFF;
+                }else{
+                    self.win_control.win_out_mask = val;
+                }
+            },
             0x4B => {self.win_control.win_sprite_mask = val;},
 
             // Audio Registers TODO: implement Audio IO Registers

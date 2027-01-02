@@ -28,7 +28,7 @@ impl Renderer{
                 self.render_background_4bpp(bg_idx, &vram, &palette_ram, &mut bg_pixels, &mut bg_x_offsets);
             }
         }
-
+        
         let mut visible_bgs = [self.win_control.win_out_mask; 240];
         let y = self.vertical_count;
         for x in 0..240{
