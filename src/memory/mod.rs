@@ -9,6 +9,8 @@ mod io_registers;
 mod dma_transfers;
 mod interrupts;
 pub mod background_control;
+pub mod blend_control;
+mod window_control;
 
 pub struct Memory{
     // General Memory

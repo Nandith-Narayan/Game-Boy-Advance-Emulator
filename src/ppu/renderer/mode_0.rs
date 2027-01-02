@@ -120,7 +120,6 @@ impl Renderer{
             let tile_number =  (map_entry & 0b11_1111_1111) as usize;
             let flip_x = (map_entry & (1 << 10)) != 0;
             let flip_y = (map_entry & (1 << 11)) != 0;
-            let palette_bank = ((map_entry >> 12) & 0xF) as usize;
 
             let py;
             if flip_y {
@@ -167,6 +166,9 @@ impl Renderer{
         for x in 0..240{
             frame_buffer[base_idx + x] = default_argb;
             for bg_idx in order {
+                if !self.bg_enabled[bg_idx]{
+                    continue;
+                }
                 if self.sprites_enabled && self.sprite_priority_buffer[x] <= self.bg_control[bg_idx].priority{
                     if self.sprite_pixel_buffer[x] != 0{
                         frame_buffer[x+base_idx] = self.sprite_pixel_buffer[x];

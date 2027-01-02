@@ -47,8 +47,8 @@ fn main() {
     let mut mem = memory::init();
     mem.load_bios(String::from("C:/GBA roms/open_source_gba_bios.bin"));
     //mem.load_rom(String::from("C:/GBA Test/test_asm/test.gba"));
-    //mem.load_rom(String::from("C:/GBA roms/bigmap.gba"));
-    mem.load_rom(String::from("C:/GBA roms/tonc_roms_compiled/lab/bigmap/bigmap.gba"));
+    mem.load_rom(String::from("C:/GBA roms/suite.gba"));
+    //mem.load_rom(String::from("C:/GBA roms/tonc_roms_compiled/lab/bigmap/bigmap.gba"));
     let mut cpu = cpu::init();
     let mut ppu = ppu::init(&mut mem);
     //let now = Instant::now();
@@ -130,6 +130,8 @@ fn main() {
         }
         if window.is_key_down(Key::Q){
             mem.keypad ^= 0b10_0000_0000;
+        }
+        if window.is_key_down(Key::W){
             let mut total_time = 0;
             for time in &frame_times {
                 let duration: &Duration = time;
