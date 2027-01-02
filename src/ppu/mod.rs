@@ -87,6 +87,7 @@ impl Ppu {
                     mem.vertical_count,
                     mem.bg_control,
                     mem.bg_scroll_regs,
+                    mem.win_control,
                 );
             }
 

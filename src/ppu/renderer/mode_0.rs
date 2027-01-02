@@ -29,7 +29,27 @@ impl Renderer{
             }
         }
 
-        self.mix_backgrounds_no_effects(frame_buffer, default_argb, bg_pixels, bg_x_offsets);
+        let mut visible_bgs = [self.win_control.win_out_mask; 240];
+        let y = self.vertical_count;
+        for x in 0..240{
+            if self.win_control.win0_enabled
+                && x < self.win_control.win0_right
+                && x > self.win_control.win0_left
+                && y > self.win_control.win0_top
+                && y < self.win_control.win0_bottom {
+
+                visible_bgs[x as usize] = self.win_control.win0_mask;
+            }else if self.win_control.win1_enabled
+                && x < self.win_control.win1_right
+                && x > self.win_control.win1_left
+                && y > self.win_control.win1_top
+                && y < self.win_control.win1_bottom {
+
+                visible_bgs[x as usize] = self.win_control.win1_mask;
+            }
+        }
+
+        self.mix_backgrounds_no_effects(frame_buffer, default_argb, bg_pixels, bg_x_offsets, visible_bgs);
     }
 
     #[inline(always)]
@@ -151,7 +171,7 @@ impl Renderer{
 
 
     #[inline(always)]
-    fn mix_backgrounds_no_effects(&self, frame_buffer: &mut MutexGuard<Vec<u32>>, default_argb: u32, bg_pixels: [[u16; 248]; 4], bg_x_offsets: [usize; 4]){
+    fn mix_backgrounds_no_effects(&self, frame_buffer: &mut MutexGuard<Vec<u32>>, default_argb: u32, bg_pixels: [[u16; 248]; 4], bg_x_offsets: [usize; 4], visible_bgs: [u8; 240]){
         let base_idx = (self.vertical_count as usize)*240;
         let mut bg_order = [(0usize, self.bg_control[0].priority),
             (1, self.bg_control[1].priority),
@@ -169,6 +189,10 @@ impl Renderer{
                 if !self.bg_enabled[bg_idx]{
                     continue;
                 }
+                if (visible_bgs[x] & (1 << bg_idx)) == 0{
+                    continue;
+                }
+
                 if self.sprites_enabled && self.sprite_priority_buffer[x] <= self.bg_control[bg_idx].priority{
                     if self.sprite_pixel_buffer[x] != 0{
                         frame_buffer[x+base_idx] = self.sprite_pixel_buffer[x];

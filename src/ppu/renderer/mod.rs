@@ -6,6 +6,7 @@ mod mode_0;
 
 use std::sync::{Arc, Mutex, RwLock};
 use crate::memory::background_control::BackgroundControl;
+use crate::memory::window_control::WindowControl;
 
 pub struct Renderer{
 
@@ -27,6 +28,8 @@ pub struct Renderer{
 
     bg_control: [crate::memory::background_control::BackgroundControl; 4],
     bg_scroll_regs: [u16; 8],
+
+    win_control: WindowControl,
 
     // Internal buffers
     sprite_pixel_buffer: Vec<u32>,
@@ -55,6 +58,8 @@ impl Renderer {
                 BackgroundControl::new(),
                 BackgroundControl::new()],
             bg_scroll_regs: [0; 8],
+
+            win_control: WindowControl::new(),
 
             sprite_pixel_buffer: vec![0; 240],
             sprite_priority_buffer: vec![0; 240],
@@ -85,7 +90,8 @@ impl Renderer {
                   sprites_enabled: bool,
                   vertical_count: u8,
                   bg_control: [BackgroundControl; 4],
-                  bg_scroll_regs: [u16; 8]){
+                  bg_scroll_regs: [u16; 8],
+                  win_control: WindowControl){
 
         self.lcd_bg_mode = lcd_bg_mode;
         self.frame_select = frame_select;
@@ -95,6 +101,7 @@ impl Renderer {
         self.vertical_count = vertical_count;
         self.bg_control = bg_control.clone();
         self.bg_scroll_regs = bg_scroll_regs;
+        self.win_control = win_control;
     }
 }
 

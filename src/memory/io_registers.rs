@@ -18,7 +18,9 @@ impl Memory{
                 ((self.bg_enabled[1] as u8) << 1) |
                 ((self.bg_enabled[2] as u8) << 2) |
                 ((self.bg_enabled[3] as u8) << 3) |
-                ((self.sprites_enabled as u8) << 4)
+                ((self.sprites_enabled as u8) << 4) |
+                ((self.win_control.win0_enabled as u8) << 5) |
+                ((self.win_control.win1_enabled as u8) << 6)
             },
 
             // DISPSTAT - Display Status Register
@@ -42,6 +44,11 @@ impl Memory{
                     self.bg_control[bg_idx].get_upper_byte()
                 }
             }
+            // Window Registers
+            0x48 => {self.win_control.win0_mask},
+            0x49 => {self.win_control.win1_mask},
+            0x4A => {self.win_control.win_out_mask},
+            0x4B => {self.win_control.win_sprite_mask},
 
             // DMA Registers
             0xB0..=0xDF => {self.read_dma_register(address)},
@@ -92,7 +99,9 @@ impl Memory{
                 self.bg_enabled[1] = (val & 0b10) != 0;
                 self.bg_enabled[2] = (val & 0b100) != 0;
                 self.bg_enabled[3] = (val & 0b1000) != 0;
-                self.sprites_enabled = (val & 0b1_0000) != 0
+                self.sprites_enabled = (val & 0b1_0000) != 0;
+                self.win_control.win0_enabled = (val & 0b10_0000) != 0;
+                self.win_control.win1_enabled = (val & 0b100_0000) != 0;
             },
 
             // DISPSTAT - Display Status Register
@@ -123,6 +132,20 @@ impl Memory{
                 }
 
             }
+
+            // Window Registers
+            0x40 => {self.win_control.win0_right = val;},
+            0x41 => {self.win_control.win0_left = val;},
+            0x42 => {self.win_control.win1_right = val;},
+            0x43 => {self.win_control.win1_left = val;},
+            0x44 => {self.win_control.win0_bottom = val;},
+            0x45 => {self.win_control.win0_top = val;},
+            0x46 => {self.win_control.win1_bottom = val;},
+            0x47 => {self.win_control.win1_top = val;},
+            0x48 => {self.win_control.win0_mask = val;},
+            0x49 => {self.win_control.win1_mask = val;},
+            0x4A => {self.win_control.win_out_mask = val;},
+            0x4B => {self.win_control.win_sprite_mask = val;},
 
             // Audio Registers TODO: implement Audio IO Registers
             0xA0..=0xA7 => {},
@@ -255,7 +278,7 @@ impl Memory{
                     /*println!("Initiated DMA Transfer {:?}", dma_transfer);
                     println!("DMA Transfer Src {:#x}", self.dma_source_addr[dma_channel]);
                     println!("DMA Transfer Dest {:#x}", self.dma_destination_addr[dma_channel]);*/
-                    
+
                     if dma_transfer.timing_mode == IMMEDIATE{
                         dma_transfer.start(self);
                     }else if dma_transfer.timing_mode == HBLANK{

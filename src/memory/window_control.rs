@@ -1,8 +1,12 @@
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Debug)]
 pub struct WindowControl {
+    pub win0_enabled: bool,
+    pub win1_enabled: bool,
+
     pub win0_mask: u8,
     pub win1_mask: u8,
     pub win_out_mask: u8,
+    pub win_sprite_mask: u8,
     pub win0_left: u8,
     pub win0_right: u8,
     pub win0_bottom: u8,
@@ -16,9 +20,12 @@ pub struct WindowControl {
 impl WindowControl{
     pub fn new() -> WindowControl{
         WindowControl{
+            win0_enabled: true,
+            win1_enabled: true,
             win0_mask: 0,
             win1_mask: 0,
             win_out_mask: 0,
+            win_sprite_mask: 0,
             win0_left: 0,
             win0_right: 0,
             win0_bottom: 0,

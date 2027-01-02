@@ -2,6 +2,7 @@ use std::collections::VecDeque;
 use std::sync::{Arc, RwLock};
 use crate::memory::background_control::BackgroundControl;
 use crate::memory::dma_transfers::DMATransfer;
+use crate::memory::window_control::WindowControl;
 
 mod writes;
 mod reads;
@@ -10,7 +11,7 @@ mod dma_transfers;
 mod interrupts;
 pub mod background_control;
 pub mod blend_control;
-mod window_control;
+pub mod window_control;
 
 pub struct Memory{
     // General Memory
@@ -47,6 +48,9 @@ pub struct Memory{
     pub bg_control: [BackgroundControl; 4],
 
     pub bg_scroll_regs: [u16; 8],
+
+    // Window Control Registers
+    pub win_control: WindowControl,
 
     pub dma_source_addr: [u32; 4],
     pub dma_destination_addr: [u32; 4],
@@ -103,6 +107,8 @@ pub fn init() -> Memory{
                      BackgroundControl::new(),
                      BackgroundControl::new()],
         bg_scroll_regs: [0; 8],
+
+        win_control: WindowControl::new(),
 
         dma_source_addr: [0; 4],
         dma_destination_addr: [0; 4],
