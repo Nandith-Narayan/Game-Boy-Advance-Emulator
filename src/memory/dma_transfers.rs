@@ -15,6 +15,9 @@ pub struct DMATransfer {
 
 impl DMATransfer {
     pub fn start(&self, mem: &mut Memory){
+        /*println!("Initiated DMA Transfer {:?}", &self);
+        println!("DMA Transfer Src {:#x}", mem.dma_source_addr[self.channel]);
+        println!("DMA Transfer Dest {:#x}", mem.dma_destination_addr[self.channel]);*/
         let initial_dst_addr = mem.dma_destination_addr[self.channel];
         if self.channel == 0{
             mem.dma_source_addr[self.channel] &= 0x7FFFFFF;
@@ -68,8 +71,10 @@ impl DMATransfer {
         if self.destination_adjustment == DMADestinationAdjustment::RELOAD{
             mem.dma_destination_addr[self.channel] = initial_dst_addr;
         }
-        // Clear enable bit after DMA finishes
-        mem.dma_control[self.channel] &= !(1<<31);
+        if !self.repeat {
+            // Clear enable bit after DMA finishes
+            mem.dma_control[self.channel] &= !(1 << 31);
+        }
     }
 
 }

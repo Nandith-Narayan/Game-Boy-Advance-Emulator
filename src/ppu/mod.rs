@@ -117,6 +117,9 @@ impl Ppu {
             if mem.dma_h_blank_list.len() > 0{
                 let dma_transfer = mem.dma_h_blank_list.pop_front().unwrap();
                 dma_transfer.start(mem);
+                if dma_transfer.repeat{
+                    mem.dma_h_blank_list.push_front(dma_transfer);
+                }
             }
             self.x += 1;
             return;
@@ -149,6 +152,9 @@ impl Ppu {
                 if mem.dma_v_blank_list.len() > 0{
                     let dma_transfer = mem.dma_v_blank_list.pop_front().unwrap();
                     dma_transfer.start(mem);
+                    if dma_transfer.repeat{
+                        mem.dma_v_blank_list.push_front(dma_transfer);
+                    }
                 }
                 //println!("DISPSTAT: {:x}, IF: {:x}", mem.read_16(0x04000004), mem.read_16(0x04000202));
             }
